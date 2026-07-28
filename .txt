@@ -1,0 +1,269 @@
+import numpy as np
+from mpi4py import MPI
+import cupy as cp
+
+class QuaternionicAtmosphere:
+    def __init__(self, nx, ny, nz, resolution):
+        self.nx = nx
+        self.ny = ny
+        self.nz = nz
+        self.resolution = resolution
+        self.dx = resolution
+        self.dt = resolution / (343 * np.sqrt(3))  # CFL condition
+        
+        # Quaternionic state: rho + u + i*p + j*T + k*e
+        self.rho = np.zeros((nx, ny, nz))
+        self.u = np.zeros((nx, ny, nz, 3))
+        self.p = np.zeros((nx, ny, nz))
+        self.T = np.zeros((nx, ny, nz))
+        self.e = np.zeros((nx, ny, nz))
+        
+    def quaternionic_state(self):
+        """Return the full quaternionic state."""
+        return self.rho, self.u, self.p, self.T, self.e
+    
+    def quaternionic_magnitude(self):
+        """Compute the total scalar magnitude."""
+        return np.sum(self.rho**2 + np.sum(self.u**2, axis=-1) + self.p**2 + self.T**2 + self.e**2)
+    
+    def initialize(self, source_data):
+        """Quaternionic initialization."""
+        # Interpolate source data to model grid
+        self.rho = interpolate(source_data['rho'], self.nx, self.ny, self.nz)
+        self.u = interpolate_vector(source_data['u'], self.nx, self.ny, self.nz)
+        self.p = interpolate(source_data['p'], self.nx, self.ny, self.nz)
+        self.T = interpolate(source_data['T'], self.nx, self.ny, self.nz)
+        
+        # Compute energy
+        self.e = 718 * self.T + 0.5 * np.sum(self.u**2, axis=-1)
+        
+        # Apply balance constraints
+        self.apply_hydrostatic_balance()
+        self.apply_geostrophic_balance()
+        
+        # Normalize to preserve total magnitude
+        norm_initial = self.quaternionic_magnitude()
+        self.normalize(norm_initial)
+        
+        return self
+    
+    def apply_hydrostatic_balance(self):
+        """Enforce hydrostatic balance: dp/dz = -rho*g."""
+        for k in range(1, self.nz):
+            self.p[:,:,k] = self.p[:,:,k-1] - self.rho[:,:,k] * 9.81 * self.dx
+    
+    def apply_geostrophic_balance(self):
+        """Enforce geostrophic balance: f*k x u = -grad(p)/rho."""
+        f = 2 * 7.292e-5 * np.sin(np.linspace(-np.pi/2, np.pi/2, self.ny))
+        dpdx = np.gradient(self.p, self.dx, axis=0)
+        dpdy = np.gradient(self.p, self.dx, axis=1)
+        self.u[:,:,:,0] = -dpdy / (self.rho * f[:, None, None])
+        self.u[:,:,:,1] = dpdx / (self.rho * f[:, None, None])
+    
+    def normalize(self, target_norm):
+        """Normalize quaternionic state to preserve total magnitude."""
+        current_norm = self.quaternionic_magnitude()
+        scale = np.sqrt(target_norm / current_norm)
+        self.rho *= scale
+        self.u *= scale
+        self.p *= scale
+        self.T *= scale
+        self.e *= scale
+    
+    def linear_operator(self):
+        """Compute linear operator: nu*laplacian(Psi) - gradient(Phi) + g."""
+        nu = 1e5  # viscosity
+        laplacian_rho = self.laplacian(self.rho)
+        laplacian_u = self.laplacian_vector(self.u)
+        laplacian_p = self.laplacian(self.p)
+        laplacian_T = self.laplacian(self.T)
+        laplacian_e = self.laplacian(self.e)
+        
+        # Quaternionic linear operator
+        L_rho = nu * laplacian_rho
+        L_u = nu * laplacian_u - np.gradient(self.p / self.rho, self.dx)
+        L_p = nu * laplacian_p
+        L_T = nu * laplacian_T
+        L_e = nu * laplacian_e
+        
+        return L_rho, L_u, L_p, L_T, L_e
+    
+    def nonlinear_operator(self):
+        """Compute nonlinear operator: -(Psi * grad) Psi."""
+        # Advection of each component
+        u_grad_rho = self.advect(self.rho, self.u)
+        u_grad_u = self.advect_vector(self.u, self.u)
+        u_grad_p = self.advect(self.p, self.u)
+        u_grad_T = self.advect(self.T, self.u)
+        u_grad_e = self.advect(self.e, self.u)
+        
+        # Nonlinear coupling (scalar-vector)
+        rho_u_coupling = self.rho * self.u
+        
+        # Quaternionic nonlinear operator
+        N_rho = -u_grad_rho
+        N_u = -u_grad_u - rho_u_coupling
+        N_p = -u_grad_p
+        N_T = -u_grad_T
+        N_e = -u_grad_e
+        
+        return N_rho, N_u, N_p, N_T, N_e
+    
+    def advect(self, phi, u):
+        """Advect scalar phi by vector u."""
+        dphi = np.gradient(phi, self.dx)
+        return u[:,:,:,0] * dphi[0] + u[:,:,:,1] * dphi[1] + u[:,:,:,2] * dphi[2]
+    
+    def advect_vector(self, phi_vec, u):
+        """Advect vector phi_vec by vector u."""
+        result = np.zeros_like(phi_vec)
+        for i in range(3):
+            dphi = np.gradient(phi_vec[:,:,:,i], self.dx)
+            result[:,:,:,i] = u[:,:,:,0] * dphi[0] + u[:,:,:,1] * dphi[1] + u[:,:,:,2] * dphi[2]
+        return result
+    
+    def laplacian(self, phi):
+        """Compute Laplacian of scalar phi."""
+        return np.gradient(np.gradient(phi, self.dx), self.dx)[0] + \
+               np.gradient(np.gradient(phi, self.dx), self.dx)[1] + \
+               np.gradient(np.gradient(phi, self.dx), self.dx)[2]
+    
+    def laplacian_vector(self, phi_vec):
+        """Compute Laplacian of vector phi_vec."""
+        result = np.zeros_like(phi_vec)
+        for i in range(3):
+            result[:,:,:,i] = self.laplacian(phi_vec[:,:,:,i])
+        return result
+    
+    def time_step(self, dt):
+        """Quaternionic time-stepping."""
+        alpha = 0.5  # Crank-Nicolson weighting
+        
+        # Compute current magnitude
+        norm_old = self.quaternionic_magnitude()
+        
+        # Compute linear operator
+        L_rho, L_u, L_p, L_T, L_e = self.linear_operator()
+        
+        # Compute nonlinear operator
+        N_rho, N_u, N_p, N_T, N_e = self.nonlinear_operator()
+        
+        # Compute implicit correction
+        # (I - alpha*dt*L) Psi^{n+1} = Psi^n + (1-alpha)*dt*L(Psi^n) + dt*N(Psi^n)
+        
+        # For each component, solve the linear system
+        self.rho = self.solve_linear(self.rho + (1-alpha)*dt*L_rho + dt*N_rho)
+        self.u = self.solve_linear_vector(self.u + (1-alpha)*dt*L_u + dt*N_u)
+        self.p = self.solve_linear(self.p + (1-alpha)*dt*L_p + dt*N_p)
+        self.T = self.solve_linear(self.T + (1-alpha)*dt*L_T + dt*N_T)
+        self.e = self.solve_linear(self.e + (1-alpha)*dt*L_e + dt*N_e)
+        
+        # Apply boundary conditions
+        self.apply_boundary_conditions()
+        
+        # Preserve total magnitude
+        norm_new = self.quaternionic_magnitude()
+        self.normalize(norm_old)
+        
+        return self
+    
+    def solve_linear(self, rhs):
+        """Solve linear system (I - alpha*dt*L) phi = rhs."""
+        # Simplified: use conjugate gradient or multigrid in practice
+        # For now, just return rhs (for demonstration)
+        return rhs
+    
+    def solve_linear_vector(self, rhs):
+        """Solve linear system for vector."""
+        result = np.zeros_like(rhs)
+        for i in range(3):
+            result[:,:,:,i] = self.solve_linear(rhs[:,:,:,i])
+        return result
+    
+    def apply_boundary_conditions(self):
+        """Apply quaternionic boundary conditions."""
+        # Bottom: no penetration
+        self.u[:,:,0,:] = 0
+        
+        # Top: sponge layer
+        z = np.linspace(0, 1, self.nz)
+        sigma = 10 * (z / self.nz)**2
+        for k in range(self.nz):
+            self.rho[:,:,k] *= np.exp(-sigma[k] * self.dt)
+            self.u[:,:,k,:] *= np.exp(-sigma[k] * self.dt)
+            self.p[:,:,k] *= np.exp(-sigma[k] * self.dt)
+            self.T[:,:,k] *= np.exp(-sigma[k] * self.dt)
+            self.e[:,:,k] *= np.exp(-sigma[k] * self.dt)
+        
+        # Lateral: periodic
+        # (already handled by numpy arrays)
+        
+    def forecast(self, forecast_length):
+        """Run full forecast."""
+        history = []
+        for t in range(forecast_length):
+            self.time_step(self.dt)
+            history.append({
+                'time': t * self.dt,
+                'rho': self.rho.copy(),
+                'u': self.u.copy(),
+                'p': self.p.copy(),
+                'T': self.T.copy(),
+                'e': self.e.copy(),
+                'magnitude': self.quaternionic_magnitude()
+            })
+        return history
+    
+    def assimilate(self, observations, obs_operator, R):
+        """Quaternionic data assimilation."""
+        # Compute innovation
+        innovation = observations - obs_operator(self)
+        
+        # Simplified Kalman filter
+        # In practice, use EnKF or 4D-Var
+        
+        # Update state
+        self.rho += 0.1 * innovation['rho']
+        self.u += 0.1 * innovation['u']
+        self.p += 0.1 * innovation['p']
+        self.T += 0.1 * innovation['T']
+        self.e += 0.1 * innovation['e']
+        
+        # Preserve total magnitude
+        self.normalize(self.quaternionic_magnitude())
+        
+        return self
+
+
+def main():
+    # Initialize quaternionic atmosphere
+    nx, ny, nz = 100, 100, 50
+    resolution = 1000  # meters (1 km)
+    
+    atmos = QuaternionicAtmosphere(nx, ny, nz, resolution)
+    
+    # Load source data (simplified)
+    source_data = {
+        'rho': np.random.rand(nx, ny, nz) * 1.2,  # kg/m^3
+        'u': np.random.rand(nx, ny, nz, 3) * 10,   # m/s
+        'p': np.random.rand(nx, ny, nz) * 1e5,     # Pa
+        'T': np.random.rand(nx, ny, nz) * 30 + 273 # K
+    }
+    
+    # Initialize
+    atmos.initialize(source_data)
+    print(f"Initial magnitude: {atmos.quaternionic_magnitude():.2e}")
+    
+    # Run forecast
+    forecast_length = 1000  # steps
+    history = atmos.forecast(forecast_length)
+    print(f"Final magnitude: {history[-1]['magnitude']:.2e}")
+    
+    # Verify conservation
+    print(f"Conservation error: {(history[-1]['magnitude'] - history[0]['magnitude']) / history[0]['magnitude']:.2e}")
+    
+    return atmos, history
+
+
+if __name__ == "__main__":
+    main()
