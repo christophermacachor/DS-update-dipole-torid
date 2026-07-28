@@ -1,0 +1,52 @@
+# ================================================================
+# GitHub Actions Workflow — Deploy NOAA Proxy Worker
+# Quaternionic Dipole-Toroidal Model v5.1
+# ================================================================
+
+name: Deploy NOAA Proxy Worker
+
+on:
+  push:
+    branches:
+      - main
+      - staging
+    paths:
+      - 'src/**'
+      - 'wrangler.toml'
+      - '.github/workflows/deploy.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Deployment environment'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+
+# ── Permissions ──────────────────────────────────────────────────
+permissions:
+  contents: read
+  deployments: write
+  id-token: write
+
+# ── Jobs ─────────────────────────────────────────────────────────
+jobs:
+  test:
+    name: Test Worker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache:
