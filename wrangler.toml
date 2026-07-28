@@ -35,9 +35,13 @@ database_id = "your-d1-database-id"
 # ]
 
 # ── KV Namespace ────────────────────────────────────────────────
-# [[kv_namespaces]]
-# binding = "NOAA_CACHE"
-# id = "your-kv-namespace-id"
+#✅ Successfully created database 'noaa-space-weather'
+Created database 'noaa-space-weather' with ID: abc123def456-7890-1234-567890abcdef
+
+[[d1_databases]]
+binding = "DB"
+database_name = "noaa-space-weather"
+database_id = "abc123def456-7890-1234-567890abcdef"
 
 # ── CORS Settings ──────────────────────────────────────────────
 [vars]
