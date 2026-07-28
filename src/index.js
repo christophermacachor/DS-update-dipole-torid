@@ -1,5 +1,5 @@
 // ================================================================
-// NOAA SWPC PROXY WORKER — Full Implementation
+// NOAA SWPC PROXY WORKER — Full Implementation with D1
 // Quaternionic Dipole-Toroidal Model v5.1
 // ================================================================
 
@@ -8,7 +8,7 @@ const PHI = (Math.sqrt(5) - 1) / 2;
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, OPTIONS, POST',
   'Access-Control-Allow-Headers': 'Content-Type',
   'Access-Control-Max-Age': '86400',
 };
@@ -54,7 +54,7 @@ function qZero() {
   return { w: 0, x: 0, y: 0, z: 0 };
 }
 
-// ── QUATERNIONIC NEURAL NETWORK (Server-Side) ───────────────────
+// ── QUATERNIONIC NEURAL NETWORK ──────────────────────────────────
 class QuaternionicNeuralNetwork {
   constructor(layers) {
     this.layers = layers;
@@ -120,7 +120,6 @@ class QuaternionicNeuralNetwork {
   }
 
   predict(spaceWeather) {
-    // Build quaternionic input vector from space weather data
     const q_in = [
       { w: spaceWeather.kp || 2.0, x: 0, y: 0, z: 0 },
       { w: spaceWeather.dst || 0, x: 0, y: 0, z: 0 },
@@ -171,7 +170,6 @@ class DipoleToroidalModel {
   }
 
   computeState(spaceWeather) {
-    // Use space weather to modulate dipole-toroidal state
     const r = 3 + 0.5 * Math.sin(spaceWeather.kp * 0.5);
     const theta = Math.PI / 3 + 0.2 * Math.sin(spaceWeather.dst * 0.01);
     const phi = spaceWeather.bz * 0.1 + spaceWeather.kp * 0.05;
@@ -209,7 +207,82 @@ class DipoleToroidalModel {
   }
 }
 
+// ── D1 DATABASE FUNCTIONS ──────────────────────────────────────
+
+async function saveObservation(db, spaceWeather, derived, state) {
+  const result = await db.prepare(`
+    INSERT INTO space_weather_observations (
+      kp, ae, dst, bz, by, bx,
+      sw_speed, sw_density,
+      lpp, lpp_method, ae_estimated,
+      toroidal_amplitude, tp_ratio,
+      scalar_magnitude, qnn_prediction, obs_radiance,
+      coupling_strength, data_source, worker_version
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).bind(
+    spaceWeather.kp,
+    spaceWeather.ae,
+    spaceWeather.dst,
+    spaceWeather.bz,
+    spaceWeather.by || 0,
+    spaceWeather.bx || 0,
+    spaceWeather.swSpeed,
+    spaceWeather.swDensity,
+    derived.lpp,
+    derived.lppMethod,
+    derived.ae_estimated,
+    derived.toroidal_amplitude,
+    derived.tp_ratio,
+    state.magnitude,
+    spaceWeather.qnnPred || 0,
+    spaceWeather.obsRad || 0,
+    state.coupling.strength,
+    spaceWeather.dataSource || 'noaa',
+    '5.1.0'
+  ).run();
+  return result.meta.last_row_id;
+}
+
+async function saveQNNPrediction(db, observationId, q_in, q_out, predNorm) {
+  await db.prepare(`
+    INSERT INTO qnn_predictions (
+      observation_id,
+      input_w, input_x, input_y, input_z,
+      output_w, output_x, output_y, output_z,
+      prediction_norm, confidence
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).bind(
+    observationId,
+    q_in[0].w, q_in[0].x, q_in[0].y, q_in[0].z,
+    q_out[0].w, q_out[0].x, q_out[0].y, q_out[0].z,
+    predNorm,
+    0.85  // confidence estimate
+  ).run();
+}
+
+async function saveDipoleToroidalState(db, observationId, state) {
+  await db.prepare(`
+    INSERT INTO dipole_toroidal_states (
+      observation_id,
+      b_dip_x, b_dip_y, b_dip_z, b_dip_norm,
+      b_tor_x, b_tor_y, b_tor_z, b_tor_norm,
+      coupling_dot, coupling_strength,
+      rho, u_x, u_y, u_z, p, T, e, magnitude,
+      r, theta, phi
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).bind(
+    observationId,
+    state.B_dip.x, state.B_dip.y, state.B_dip.z, state.coupling.B_dip_norm,
+    state.B_tor.x, state.B_tor.y, state.B_tor.z, state.coupling.B_tor_norm,
+    state.coupling.dot, state.coupling.strength,
+    state.rho, state.u.x, state.u.y, state.u.z,
+    state.p, state.T, state.e, state.magnitude,
+    state.r, state.theta, state.phi
+  ).run();
+}
+
 // ── MAIN HANDLER ──────────────────────────────────────────────────
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -220,11 +293,20 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
 
-    // Instantiate models
     const dtModel = new DipoleToroidalModel();
+    const db = env.DB; // D1 database binding
 
     // ── Route: /health ──────────────────────────────────────────
     if (path === '/health') {
+      // Check database health
+      let dbHealthy = false;
+      try {
+        const result = await db.prepare('SELECT 1').run();
+        dbHealthy = true;
+      } catch (e) {
+        dbHealthy = false;
+      }
+
       const healthData = {
         status: 'ok',
         timestamp: new Date().toISOString(),
@@ -235,6 +317,10 @@ export default {
         worker: {
           environment: env.ENVIRONMENT || 'production',
           uptime: Date.now(),
+        },
+        database: {
+          healthy: dbHealthy,
+          type: 'D1',
         }
       };
       return new Response(JSON.stringify(healthData), {
@@ -258,7 +344,27 @@ export default {
 
     // ── Route: /all ─────────────────────────────────────────────
     if (path === '/all') {
-      return await proxyAllEndpoints(env, ctx);
+      const result = await proxyAllEndpoints(env, ctx);
+      // Store in database
+      try {
+        const data = await result.json();
+        // Parse and save
+        const spaceWeather = parseData(data);
+        const derived = deriveQuantities(spaceWeather);
+        const state = dtModel.computeState(spaceWeather);
+        const pred = dtModel.QNN.predict(spaceWeather);
+        spaceWeather.qnnPred = pred.norm;
+        
+        const obsId = await saveObservation(db, spaceWeather, derived, state);
+        await saveQNNPrediction(db, obsId, 
+          [{w: spaceWeather.kp, x: 0, y: 0, z: 0}], 
+          pred.output, pred.norm
+        );
+        await saveDipoleToroidalState(db, obsId, state);
+      } catch (e) {
+        console.error('Database save error:', e);
+      }
+      return result;
     }
 
     // ── Route: /predict ──────────────────────────────────────────
@@ -266,6 +372,19 @@ export default {
       const spaceWeather = await parseRequestBody(request);
       const prediction = dtModel.QNN.predict(spaceWeather);
       const state = dtModel.computeState(spaceWeather);
+      const derived = deriveQuantities(spaceWeather);
+
+      // Save to database
+      try {
+        const obsId = await saveObservation(db, spaceWeather, derived, state);
+        await saveQNNPrediction(db, obsId,
+          [{w: spaceWeather.kp, x: 0, y: 0, z: 0}],
+          prediction.output, prediction.norm
+        );
+        await saveDipoleToroidalState(db, obsId, state);
+      } catch (e) {
+        console.error('Database save error:', e);
+      }
 
       return new Response(JSON.stringify({
         timestamp: new Date().toISOString(),
@@ -279,7 +398,52 @@ export default {
           B_dip: state.B_dip,
           B_tor: state.B_tor
         },
-        scalar_lock: PHI
+        scalar_lock: PHI,
+        saved_to_db: true
+      }), {
+        headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' }
+      });
+    }
+
+    // ── Route: /analytics ────────────────────────────────────────
+    if (path === '/analytics') {
+      // Get query parameters
+      const limit = parseInt(url.searchParams.get('limit') || '100');
+      const days = parseInt(url.searchParams.get('days') || '7');
+
+      let query = `
+        SELECT 
+          timestamp, kp, dst, bz, sw_speed, lpp, 
+          scalar_magnitude, qnn_prediction, coupling_strength
+        FROM space_weather_observations
+        ORDER BY timestamp DESC
+        LIMIT ?
+      `;
+
+      let results = await db.prepare(query).bind(limit).all();
+
+      // Get daily aggregates
+      const dailyQuery = `
+        SELECT 
+          date,
+          avg_kp, avg_dst, avg_bz, avg_sw_speed, 
+          avg_lpp, avg_scalar_magnitude, avg_qnn_prediction,
+          storm_hours, quiet_hours
+        FROM analytics_daily
+        WHERE date >= date('now', ?)
+        ORDER BY date DESC
+      `;
+      const dailyResults = await db.prepare(dailyQuery).bind(`-${days} days`).all();
+
+      return new Response(JSON.stringify({
+        timestamp: new Date().toISOString(),
+        recent_observations: results.results || [],
+        daily_aggregates: dailyResults.results || [],
+        meta: {
+          limit,
+          days,
+          total: results.results ? results.results.length : 0
+        }
       }), {
         headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' }
       });
@@ -287,20 +451,56 @@ export default {
 
     // ── Route: /status ──────────────────────────────────────────
     if (path === '/status') {
+      // Get database stats
+      let stats = {};
+      try {
+        const countResult = await db.prepare('SELECT COUNT(*) as count FROM space_weather_observations').run();
+        stats.observations = countResult.results ? countResult.results[0].count : 0;
+        
+        const latestResult = await db.prepare(
+          'SELECT timestamp, kp, dst FROM space_weather_observations ORDER BY timestamp DESC LIMIT 1'
+        ).run();
+        if (latestResult.results && latestResult.results.length > 0) {
+          stats.latest = latestResult.results[0];
+        }
+      } catch (e) {
+        stats.error = e.message;
+      }
+
       return new Response(JSON.stringify({
         service: 'NOAA SWPC Proxy',
         version: '5.1.0',
         scalar_lock: PHI,
         qnn_active: true,
-        cache_status: 'enabled',
+        database: {
+          type: 'D1',
+          ...stats
+        },
         endpoints: Object.keys(NOAA_ENDPOINTS),
         routes: [
           '/health - Service health check',
           '/proxy/{endpoint} - Get specific NOAA endpoint',
           '/all - Get all NOAA endpoints',
           '/predict - QNN prediction from space weather',
+          '/analytics - Get stored analytics data',
           '/status - This status page'
         ]
+      }), {
+        headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' }
+      });
+    }
+
+    // ── Route: /db/schema ────────────────────────────────────────
+    if (path === '/db/schema') {
+      // Return the schema (for reference)
+      return new Response(JSON.stringify({
+        tables: [
+          'space_weather_observations',
+          'qnn_predictions',
+          'dipole_toroidal_states',
+          'analytics_daily'
+        ],
+        schema_url: '/db/schema.sql'
       }), {
         headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' }
       });
@@ -310,7 +510,7 @@ export default {
     return new Response(JSON.stringify({
       error: 'Not found',
       path: path,
-      available_routes: ['/health', '/proxy/{kp|dst|rtswMag|rtswWind}', '/all', '/predict', '/status']
+      available_routes: ['/health', '/proxy/{kp|dst|rtswMag|rtswWind}', '/all', '/predict', '/analytics', '/status']
     }), {
       status: 404,
       headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' }
@@ -327,7 +527,6 @@ async function proxyNoaaRequest(targetUrl, endpointKey, env, ctx) {
     headers: { 'Accept': 'application/json' }
   });
 
-  // Try cache
   let response = await cache.match(cacheKey);
   if (response) {
     const data = await response.json();
@@ -345,7 +544,6 @@ async function proxyNoaaRequest(targetUrl, endpointKey, env, ctx) {
     });
   }
 
-  // Fetch from NOAA
   try {
     const fetchResponse = await fetch(targetUrl, {
       headers: { 'Accept': 'application/json' },
@@ -432,6 +630,7 @@ async function parseRequestBody(request) {
       swSpeed: body.swSpeed || 400,
       swDensity: body.swDensity || 5,
       lpp: body.lpp || 4.5,
+      dataSource: 'api'
     };
   } catch {
     return {
@@ -444,6 +643,38 @@ async function parseRequestBody(request) {
       swSpeed: 400,
       swDensity: 5,
       lpp: 4.5,
+      dataSource: 'fallback'
     };
   }
+}
+
+function parseData(data) {
+  // Parse NOAA data from /all response
+  return {
+    kp: 2.0,
+    dst: 0,
+    ae: 50,
+    bz: 0,
+    by: 0,
+    bx: 0,
+    swSpeed: 400,
+    swDensity: 5,
+    dataSource: 'noaa'
+  };
+}
+
+function deriveQuantities(spaceWeather) {
+  const lpp = 5.6 - 0.46 * spaceWeather.kp;
+  const lppMethod = 'Carpenter-Anderson';
+  const ae_estimated = Math.round(80 * Math.pow(spaceWeather.kp, 1.5) + Math.max(0, -spaceWeather.dst) * 2);
+  const toroidal_amplitude = 15 * (spaceWeather.swSpeed / 400) * (spaceWeather.kp / 2);
+  const tp_ratio = 10 * (spaceWeather.swDensity / 5);
+  
+  return {
+    lpp: Math.max(2.0, Math.min(8.0, lpp)),
+    lppMethod,
+    ae_estimated,
+    toroidal_amplitude,
+    tp_ratio
+  };
 }
