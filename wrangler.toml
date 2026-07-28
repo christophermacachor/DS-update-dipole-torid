@@ -1,0 +1,80 @@
+# ================================================================
+# wrangler.toml — NOAA SWPC Proxy Worker
+# Quaternionic Dipole-Toroidal Model v5.1
+# ================================================================
+
+name = "noaa-proxy"
+main = "src/index.js"
+compatibility_date = "2024-12-18"
+
+# ── Environment ──────────────────────────────────────────────────
+# Production environment (default)
+[env.production]
+vars = { ENVIRONMENT = "production", CACHE_TTL = "300" }
+
+# Staging environment (for testing)
+[env.staging]
+vars = { ENVIRONMENT = "staging", CACHE_TTL = "60" }
+
+# ── Routes ──────────────────────────────────────────────────────
+# Uncomment to route traffic from your domain
+# routes = [
+#   { pattern = "api.noaa-proxy.yourdomain.com", custom_domain = true }
+# ]
+
+# ── KV Namespace (optional, for persistent caching) ────────────
+# Create with: wrangler kv:namespace create "NOAA_CACHE"
+# [[kv_namespaces]]
+# binding = "NOAA_CACHE"
+# id = "your-kv-namespace-id"
+
+# ── R2 Bucket (optional, for static assets) ────────────────────
+# Create with: wrangler r2 bucket create quaternionic-dt
+# [[r2_buckets]]
+# binding = "STATIC_ASSETS"
+# bucket_name = "quaternionic-dt"
+
+# ── D1 Database (optional, for analytics) ──────────────────────
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "noaa-analytics"
+# database_id = "your-d1-database-id"
+
+# ── Environment Variables ──────────────────────────────────────
+[vars]
+# CORS settings
+CORS_ORIGIN = "*"
+CORS_ALLOW_METHODS = "GET, OPTIONS"
+CORS_ALLOW_HEADERS = "Content-Type"
+CORS_MAX_AGE = "86400"
+
+# NOAA endpoints (kept here for reference)
+NOAA_KP = "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json"
+NOAA_DST = "https://services.swpc.noaa.gov/products/kyoto-dst.json"
+NOAA_RTSW_MAG = "https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_lm.json"
+NOAA_RTSW_WIND = "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_lm.json"
+
+# Application settings
+APP_VERSION = "5.1.0"
+SCALAR_LOCK = "0.6180339887498949"  # (sqrt(5)-1)/2
+QNN_ENABLED = "true"
+
+# Cache TTLs (seconds)
+CACHE_TTL_KP = "300"
+CACHE_TTL_DST = "600"
+CACHE_TTL_MAG = "60"
+CACHE_TTL_WIND = "60"
+CACHE_TTL_DEFAULT = "300"
+
+# ── Observability ───────────────────────────────────────────────
+# Enable logging
+[observability]
+logs = { enabled = true, sampling_rate = 1.0 }
+traces = { enabled = true, sampling_rate = 0.1 }
+
+# ── Alerts ──────────────────────────────────────────────────────
+# [[alerts]]
+# name = "Worker Error Rate"
+# condition = "errors > 10"
+# action = "email"
+# email = "admin@yourdomain.com"
