@@ -1,0 +1,67 @@
+{
+  "name": "noaa-proxy-worker",
+  "version": "5.1.0",
+  "description": "NOAA SWPC Proxy Worker for Quaternionic Dipole-Toroidal Model",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:staging": "wrangler dev --env staging",
+    "deploy": "wrangler deploy",
+    "deploy:staging": "wrangler deploy --env staging",
+    "deploy:prod": "wrangler deploy --env production",
+    "publish": "wrangler deploy",
+    "tail": "wrangler tail",
+    "tail:json": "wrangler tail --format json",
+    "logs": "wrangler tail",
+    "kv:list": "wrangler kv:key list",
+    "kv:get": "wrangler kv:key get",
+    "kv:put": "wrangler kv:key put",
+    "kv:delete": "wrangler kv:key delete",
+    "r2:list": "wrangler r2 object list",
+    "r2:put": "wrangler r2 object put",
+    "r2:get": "wrangler r2 object get",
+    "r2:delete": "wrangler r2 object delete",
+    "test": "node --test",
+    "test:watch": "node --test --watch",
+    "format": "prettier --write 'src/**/*.js'",
+    "lint": "eslint src/**/*.js",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run lint && npm run typecheck",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "itty-router": "^4.0.27"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241218.0",
+    "eslint": "^8.56.0",
+    "eslint-config-prettier": "^9.1.0",
+    "prettier": "^3.2.0",
+    "typescript": "^5.3.3",
+    "wrangler": "^3.28.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "cloudflare",
+    "worker",
+    "noaa",
+    "space-weather",
+    "quaternionic",
+    "dipole-toroidal",
+    "magnetosphere",
+    "macachor-absolute"
+  ],
+  "author": "Sa'ar El Ta'ib",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/noaa-proxy-worker"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/noaa-proxy-worker/issues"
+  },
+  "homepage": "https://github.com/yourusername/noaa-proxy-worker#readme"
+}
