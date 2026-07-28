@@ -3,8 +3,11 @@
 # Quaternionic Dipole-Toroidal Model v5.1
 # ================================================================
 
-name: Deploy NOAA Proxy Worker
-
+- name: Setup Node.js
+  uses: actions/setup-node@v4
+  with:
+    node-version: '24'
+    cache: 'npm'
 on:
   push:
     branches:
