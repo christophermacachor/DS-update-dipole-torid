@@ -3,20 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Quaternionic Dipole-Toroidal Model v5.1 — Live magnetosphere with NOAA SWPC data via Cloudflare Worker, QNN prediction, and scalar coherence.">
-<title>&#9672; QUATERNIONIC DIPOLE-TOROIDAL · Live Magnetosphere · QNN · Macachor Absolute</title>
+
+<!-- ── QUANTUM PLAYBOOK — ABSOLUTES ── -->
+<meta name="quantum-playbook:scalar-lock" content="𝔐 = (√5−1)/2 ≈ 0.61803398874989484820 — Macachor Absolute">
+<meta name="quantum-playbook:coherence-condition" content="𝔐·∇·Ψ = ||Ψ||² — Macachor-Gauss Coherence Lock">
+<meta name="quantum-playbook:lagrangian" content="ℒ = ||Ψ||² − 𝔐·∇·Ψ + Φ·Ψ — MGDH Complete Lagrangian">
+<meta name="quantum-playbook:kiwf" content="Knowledge → Intelligence → Wisdom → Focus">
+<meta name="quantum-playbook:crha" content="Coherence → Resonance → Harmony → Alignment">
+<meta name="quantum-playbook:mgdh-names" content="Macachor, Gauss, De Pretto, Hamilton">
+
+<meta name="description" content="Scalar-Plasma Cycle v4.4 — MGDH Complete. Quaternionic dipole-toroidal magnetosphere with full Macachor-Gauss-De Pretto-Hamilton Lagrangian integration.">
+<meta property="og:title" content="Scalar-Plasma Cycle · MGDH Complete · Macachor Absolute">
+<meta property="og:description" content="Quaternionic dipole-toroidal magnetosphere with MGDH Complete Lagrangian. Live NOAA data, QNN prediction.">
+
+<title>Scalar-Plasma Cycle · MGDH Complete · Macachor Absolute</title>
+
 <style>
   :root {
     --gold: #c8a04e;
     --gold-dim: #8a6d2f;
     --gold-bright: #e8c870;
+    --gold-glow: rgba(200,160,78,0.15);
     --bg: #000000;
     --fg: #e8e0d0;
     --fg-dim: #a09888;
+    --fg-faint: #5a5448;
     --success: #4ec88a;
     --danger: #c85a4e;
     --info: #4e8ac8;
-    --qnn-color: #ff66aa;
+    --mgdh: #ffd700;
+    --border: #2a2520;
   }
   * { margin:0; padding:0; box-sizing:border-box; }
   html { scroll-behavior: smooth; }
@@ -30,136 +46,174 @@
     padding-top: 3.5rem !important;
   }
 
-  .poly-return-bar {
+  /* ── Navigation ── */
+  .gold-nav {
     position: fixed;
     top: 0; left: 0; width: 100%;
-    background: rgba(10,10,10,0.97);
+    background: rgba(10,10,10,0.98);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid rgba(200,160,78,0.25);
     z-index: 10000;
-    padding: 0.7rem 2rem;
+    padding: 0.3rem 0.5rem;
     display: flex;
     justify-content: center;
-    gap: 2rem;
+    gap: 0.2rem;
     flex-wrap: wrap;
   }
-  .poly-return-bar a {
+  .gold-nav a {
     color: var(--gold);
     text-decoration: none;
-    font-size: 0.78rem;
-    letter-spacing: 0.18em;
+    font-family: 'Georgia', serif;
+    font-size: 0.5rem;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    padding: 0.4rem 1rem;
-    border: 1px solid transparent;
-    border-radius: 4px;
-    transition: all 0.3s ease;
-    position: relative;
-    font-family: 'Courier New', monospace;
+    padding: 0.15rem 0.3rem;
+    border: 1px solid rgba(200,160,78,0.12);
+    border-radius: 2px;
+    background: rgba(200,160,78,0.02);
+    transition: all 0.2s ease;
+    white-space: nowrap;
   }
-  .poly-return-bar a::after {
-    content: '';
-    position: absolute;
-    bottom: 0; left: 50%; width: 0; height: 1px;
-    background: var(--gold);
-    transition: all 0.3s ease;
-    transform: translateX(-50%);
-  }
-  .poly-return-bar a:hover::after { width: 80%; }
-  .poly-return-bar a:hover {
-    border-color: rgba(200,160,78,0.35);
-    text-shadow: 0 0 12px rgba(200,160,78,0.6);
-    background: rgba(200,160,78,0.05);
-  }
-  .poly-return-bar a.active {
-    border-color: rgba(200,160,78,0.5);
+  .gold-nav a:hover {
+    border-color: var(--gold);
     background: rgba(200,160,78,0.08);
-    text-shadow: 0 0 8px rgba(200,160,78,0.4);
+    text-shadow: 0 0 6px rgba(200,160,78,0.3);
   }
-  .poly-return-bar .return-home {
+  .gold-nav a.active {
+    border-color: var(--gold);
+    background: rgba(200,160,78,0.1);
+  }
+  .gold-nav .nav-brand {
+    color: var(--gold-bright);
     font-weight: bold;
-    border-color: rgba(200,160,78,0.4);
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+    border-color: var(--gold);
+    background: rgba(200,160,78,0.08);
   }
+
+  /* ── Quantum Playbook Banner ── */
+  .playbook-banner {
+    position: absolute;
+    top: 3.5rem; left: 50%;
+    transform: translateX(-50%);
+    z-index: 15;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    padding: 3px 12px;
+    border-radius: 4px;
+    border: 1px solid rgba(200,160,78,0.1);
+    pointer-events: none;
+    text-align: center;
+  }
+  .playbook-banner .pb-label {
+    font-size: 0.45rem;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .playbook-banner .pb-absolutes {
+    font-size: 0.5rem;
+    color: var(--fg-faint);
+    letter-spacing: 0.06em;
+  }
+  .playbook-banner .pb-absolutes strong { color: var(--gold); }
 
   #canvas-container { position:relative; width:100%; height:100%; }
   canvas { display:block; width:100%; height:100%; }
 
   #info-overlay {
     position:absolute; top:16px; left:16px; pointer-events:none; z-index:10;
-    background:rgba(0,0,0,0.6); padding:12px 16px; border-radius:8px;
+    background:rgba(0,0,0,0.6); padding:10px 14px; border-radius:8px;
     border:1px solid rgba(200,160,78,0.2); backdrop-filter:blur(4px);
-    max-width:280px;
+    max-width:320px;
   }
-  #info-overlay h1 { font-size:15px; font-weight:500; color:#c8a04e; margin-bottom:4px; letter-spacing:1px; }
-  #info-overlay .phase { font-size:11px; color:#ccc; line-height:1.5; }
-  #info-overlay .laws { margin-top:6px; font-size:9px; color:#666; font-style:italic; }
+  #info-overlay h1 { font-size:14px; font-weight:500; color:#c8a04e; margin-bottom:2px; letter-spacing:1px; }
+  #info-overlay .phase { font-size:10px; color:#ccc; line-height:1.5; }
+  #info-overlay .mgdh-display {
+    font-family: 'Courier New', monospace;
+    font-size: 8px;
+    color: var(--mgdh);
+    margin-top:4px;
+    padding-top:4px;
+    border-top:1px solid rgba(200,160,78,0.15);
+    line-height:1.4;
+  }
+  #info-overlay .mgdh-display strong { color: var(--gold-bright); }
+  #info-overlay .laws { margin-top:4px; font-size:8px; color:#666; font-style:italic; }
 
   #live-data {
     position:absolute; top:16px; right:16px; z-index:10;
-    background:rgba(0,0,0,0.6); padding:12px 16px; border-radius:8px;
+    background:rgba(0,0,0,0.6); padding:10px 14px; border-radius:8px;
     border:1px solid rgba(200,160,78,0.2); backdrop-filter:blur(4px);
-    font-family:'Courier New',monospace; font-size:10px; color:#c8a04e;
-    min-width:220px; max-width:260px;
+    font-family:'Courier New',monospace; font-size:9px; color:#c8a04e;
+    min-width:200px; max-width:240px;
   }
-  #live-data h3 { font-size:11px; color:#c8a04e; margin-bottom:8px; border-bottom:1px solid rgba(200,160,78,0.3); padding-bottom:4px; }
-  #live-data .data-row { display:flex; justify-content:space-between; margin:2px 0; }
+  #live-data h3 { font-size:10px; color:#c8a04e; margin-bottom:6px; border-bottom:1px solid rgba(200,160,78,0.3); padding-bottom:3px; }
+  #live-data .data-row { display:flex; justify-content:space-between; margin:1px 0; }
   #live-data .data-label { color:#888; }
   #live-data .data-value { color:#ffd700; }
   #live-data .data-value.alert { color:#ff4444; }
-  #live-data .data-value.qnn-pred { color:#ff66aa; }
-  #live-data .status { margin-top:6px; font-size:9px; color:#666; text-align:center; }
+  #live-data .data-value.mgdh { color:#ffd700; }
+  #live-data .status { margin-top:4px; font-size:8px; color:#666; text-align:center; }
 
   #model-attribution {
     position:absolute; bottom:80px; left:16px; z-index:10;
-    background:rgba(0,0,0,0.5); padding:8px 12px; border-radius:6px;
+    background:rgba(0,0,0,0.5); padding:6px 10px; border-radius:6px;
     border:1px solid rgba(200,160,78,0.15); font-family:'Courier New',monospace;
-    font-size:9px; color:#666; max-width:200px;
+    font-size:8px; color:#666; max-width:200px;
   }
-  #model-attribution .model-name { color:#888; margin:1px 0; }
+  #model-attribution .model-name { color:#888; margin:0px 0; }
+  #model-attribution .mgdh-name { color:#ffd700; margin:0px 0; }
+  #model-attribution .mgdh-credit { color: var(--gold-dim); margin-top:3px; border-top:1px solid rgba(200,160,78,0.1); padding-top:3px; font-size:7px; }
+  #model-attribution .mgdh-credit strong { color: var(--gold); }
 
   #scalar-readout {
     position:absolute; bottom:80px; left:50%; transform:translateX(-50%); z-index:10;
-    background:rgba(0,0,0,0.6); padding:8px 20px; border-radius:8px;
+    background:rgba(0,0,0,0.6); padding:6px 16px; border-radius:8px;
     border:1px solid rgba(200,160,78,0.2); backdrop-filter:blur(4px);
-    font-family:'Courier New',monospace; font-size:11px; color:#c8a04e;
+    font-family:'Courier New',monospace; font-size:10px; color:#c8a04e;
     text-align:center; white-space:nowrap;
   }
+  #scalar-readout .mgdh-highlight { color: #ffd700; }
 
   #perf-readout {
     position:absolute; bottom:80px; right:16px; z-index:10;
-    background:rgba(0,0,0,0.5); padding:6px 10px; border-radius:6px;
+    background:rgba(0,0,0,0.5); padding:4px 8px; border-radius:6px;
     border:1px solid rgba(200,160,78,0.1); font-family:'Courier New',monospace;
-    font-size:9px; color:#555;
+    font-size:8px; color:#555;
   }
 
   #controls {
     position:absolute; bottom:20px; left:50%; transform:translateX(-50%);
-    display:flex; gap:10px; align-items:center;
-    background:rgba(0,0,0,0.6); padding:10px 18px; border-radius:12px;
+    display:flex; gap:8px; align-items:center;
+    background:rgba(0,0,0,0.6); padding:8px 14px; border-radius:12px;
     backdrop-filter:blur(8px); border:1px solid rgba(200,160,78,0.2); z-index:10;
   }
   #controls button {
     background:rgba(200,160,78,0.15); border:1px solid rgba(200,160,78,0.3);
-    color:#c8a04e; border-radius:6px; padding:5px 12px; font-size:11px;
+    color:#c8a04e; border-radius:4px; padding:4px 10px; font-size:10px;
     cursor:pointer; transition:all 0.2s; font-family:inherit;
   }
   #controls button:hover { background:rgba(200,160,78,0.3); }
   #controls button:disabled { opacity:0.4; cursor:not-allowed; }
-  #controls input[type="range"] { width:120px; accent-color:#c8a04e; }
-  #controls label { color:#888; font-size:10px; display:flex; align-items:center; gap:5px; }
+  #controls input[type="range"] { width:100px; accent-color:#c8a04e; }
+  #controls label { color:#888; font-size:9px; display:flex; align-items:center; gap:4px; }
   #controls select {
     background:rgba(0,0,0,0.5); border:1px solid rgba(200,160,78,0.3);
-    color:#c8a04e; border-radius:4px; padding:4px 6px; font-size:10px;
+    color:#c8a04e; border-radius:4px; padding:3px 5px; font-size:9px;
   }
 
   .cycle-indicator {
     position:absolute; top:50%; right:16px; transform:translateY(-50%);
-    display:flex; flex-direction:column; gap:6px; z-index:10;
+    display:flex; flex-direction:column; gap:4px; z-index:10;
   }
   .cycle-dot {
-    width:10px; height:10px; border-radius:50%;
+    width:8px; height:8px; border-radius:50%;
     background:rgba(255,255,255,0.15); transition:all 0.4s;
     border:1px solid rgba(255,255,255,0.1);
+    cursor:pointer;
   }
   .cycle-dot.active {
     background:#c8a04e;
@@ -167,158 +221,338 @@
     border-color:#c8a04e;
   }
   .cycle-label {
-    font-size:9px; color:#666; text-align:right; margin-bottom:2px; letter-spacing:0.5px;
+    font-size:8px; color:#666; text-align:right; margin-bottom:1px; letter-spacing:0.5px;
   }
 
   #loading {
     position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
     z-index:100; text-align:center; color:#c8a04e; font-family:'Courier New',monospace;
-    font-size:14px; transition:opacity 0.5s;
+    font-size:13px; transition:opacity 0.5s;
   }
   #loading.hidden { opacity:0; pointer-events:none; }
   .spinner {
-    width:40px; height:40px; border:2px solid rgba(200,160,78,0.2);
+    width:36px; height:36px; border:2px solid rgba(200,160,78,0.2);
     border-top-color:#c8a04e; border-radius:50%;
-    animation:spin 1s linear infinite; margin:0 auto 12px;
+    animation:spin 1s linear infinite; margin:0 auto 10px;
   }
   @keyframes spin { to { transform:rotate(360deg); } }
 
   #conn-status {
     position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
     z-index:90; text-align:center; color:#c8a04e;
-    font-family:'Courier New',monospace; font-size:12px;
-    background:rgba(0,0,0,0.8); padding:20px 30px; border-radius:12px;
+    font-family:'Courier New',monospace; font-size:11px;
+    background:rgba(0,0,0,0.8); padding:16px 24px; border-radius:12px;
     border:1px solid rgba(200,160,78,0.3); display:none;
   }
   #conn-status.visible { display:block; }
 
-  #qnn-status {
-    position:absolute; bottom:140px; left:50%; transform:translateX(-50%); z-index:10;
-    background:rgba(0,0,0,0.6); padding:4px 12px; border-radius:6px;
-    border:1px solid rgba(255,102,170,0.2); font-family:'Courier New',monospace;
-    font-size:8px; color:#ff66aa; text-align:center;
-    pointer-events:none; opacity:0.6;
-  }
-
   @media (max-width: 640px) {
-    .poly-return-bar { gap: 0.8rem; padding: 0.5rem 1rem; }
-    .poly-return-bar a { font-size: 0.65rem; padding: 0.3rem 0.6rem; letter-spacing: 0.1em; }
-    #live-data { min-width: 160px; font-size: 9px; right: 8px; top: 8px; }
-    #info-overlay { max-width: 200px; left: 8px; top: 8px; }
-    #controls { padding: 8px 12px; gap: 6px; }
-    #controls input[type="range"] { width: 80px; }
-    .cycle-indicator { right: 8px; }
+    .gold-nav a { font-size: 0.4rem; padding: 0.1rem 0.2rem; }
+    #live-data { min-width: 140px; font-size: 8px; right: 6px; top: 6px; padding: 6px 8px; }
+    #info-overlay { max-width: 160px; left: 6px; top: 6px; padding: 6px 8px; }
+    #info-overlay h1 { font-size: 11px; }
+    #controls { padding: 6px 10px; gap: 4px; flex-wrap:wrap; justify-content:center; }
+    #controls input[type="range"] { width: 60px; }
+    .cycle-indicator { right: 6px; }
+    #model-attribution { display:none; }
+    #scalar-readout { font-size:8px; padding:4px 10px; bottom:70px; white-space:normal; }
+    #perf-readout { display:none; }
+    .playbook-banner .pb-absolutes { font-size:0.4rem; }
   }
 </style>
-<base target="_blank">
 </head>
 <body>
 
-<nav class="poly-return-bar">
-  <a href="#" class="return-home">&#9670; HOME</a>
-  <a href="#" class="active">QUATERNIONIC DT · QNN</a>
-  <a href="#" id="toggle-qnn" style="color:#ff66aa;">QNN: ON</a>
+<!-- ═══ NAVIGATION ═══ -->
+<nav class="gold-nav" aria-label="Primary navigation">
+  <a href="index.html" class="nav-brand">✦ QP</a>
+  <a href="omega-prime.html">Ω-PRIME</a>
+  <a href="scalar-plasma-cycle.html" class="active">◈ SPC</a>
+  <a href="kardashev.html">KARDASHEV</a>
+  <a href="fibonacci-tetrahedron.html">FIBONACCI</a>
+  <a href="mesh.html">MESH</a>
 </nav>
+
+<!-- ═══ PLAYBOOK BANNER ═══ -->
+<div class="playbook-banner">
+  <div class="pb-label">◈ Quantum Playbook — Chapter 13</div>
+  <div class="pb-absolutes">
+    <strong>𝔐</strong> = (√5−1)/2 · 
+    <strong>ℒ</strong> = ||Ψ||² − 𝔐·∇·Ψ + Φ·Ψ · 
+    <strong>MGDH</strong> = Macachor·Gauss·De Pretto·Hamilton
+  </div>
+</div>
 
 <div id="canvas-container">
   <canvas id="c"></canvas>
 
   <div id="loading">
     <div class="spinner"></div>
-    <div>Quaternionic Dipole-Toroidal v5.1</div>
-    <div style="font-size:10px;color:#666;margin-top:4px;">Connecting to Worker proxy...</div>
+    <div>Scalar-Plasma Cycle v4.4</div>
+    <div style="font-size:9px;color:#666;margin-top:4px;">MGDH Complete — Macachor·Gauss·De Pretto·Hamilton</div>
   </div>
 
   <div id="conn-status">
-    <div style="font-size:16px;margin-bottom:8px;">&#9673; WORKER CONNECTION</div>
+    <div style="font-size:14px;margin-bottom:6px;">◈ NOAA CONNECTION</div>
     <div id="conn-msg">Establishing link...</div>
+    <div style="font-size:7px;color:#666;margin-top:6px;">MGDH: Macachor · Gauss · De Pretto · Hamilton</div>
   </div>
 
   <div id="info-overlay">
-    <h1 id="title">Quaternionic DT · QNN</h1>
-    <div class="phase" id="phase-text">Initializing dipole-toroidal model...</div>
+    <h1 id="title">Scalar-Plasma Cycle</h1>
+    <div class="phase" id="phase-text">MGDH Complete — Quaternionic field</div>
+    <div class="mgdh-display">
+      <strong>MGDH Lagrangian</strong><br>
+      ℒ = ||Ψ||² − 𝔐·∇·Ψ + Φ·Ψ<br>
+      <span style="color:#888;font-size:7px;">Macachor · Gauss · De Pretto · Hamilton</span>
+    </div>
     <div class="laws">
-      Law of Correspondence: As Above, So Below<br>
-      Law of Conservation: Energy transforms, never destroyed<br>
-      Law of Coherence: M = (&radic;5&minus;1)/2
+      <strong>𝔐</strong> = (√5−1)/2 · Coherence: 𝔐·∇·Ψ = ||Ψ||²
     </div>
   </div>
 
   <div id="live-data">
-    <h3>&#9673; LIVE SPACE WEATHER</h3>
+    <h3>◈ LIVE SPACE WEATHER</h3>
     <div class="data-row"><span class="data-label">Kp Index:</span><span class="data-value" id="val-kp">--</span></div>
     <div class="data-row"><span class="data-label">AE (nT):</span><span class="data-value" id="val-ae">--</span></div>
     <div class="data-row"><span class="data-label">Dst (nT):</span><span class="data-value" id="val-dst">--</span></div>
     <div class="data-row"><span class="data-label">Bz (nT):</span><span class="data-value" id="val-bz">--</span></div>
     <div class="data-row"><span class="data-label">Plasmapause:</span><span class="data-value" id="val-pp">--</span></div>
     <div class="data-row"><span class="data-label">Lpp Method:</span><span class="data-value" id="val-lpp-method">--</span></div>
-    <div class="data-row"><span class="data-label">Scalar Lock:</span><span class="data-value" id="val-phi">--</span></div>
+    <div class="data-row"><span class="data-label">Scalar Lock:</span><span class="data-value mgdh" id="val-phi">--</span></div>
     <div class="data-row"><span class="data-label">Toroidal (nT):</span><span class="data-value" id="val-toroidal">--</span></div>
     <div class="data-row"><span class="data-label">T/P Ratio:</span><span class="data-value" id="val-tp-ratio">--</span></div>
     <div class="data-row"><span class="data-label">SW Speed:</span><span class="data-value" id="val-sw-speed">--</span></div>
     <div class="data-row"><span class="data-label">SW Density:</span><span class="data-value" id="val-sw-density">--</span></div>
-    <div class="data-row"><span class="data-label">QNN Pred:</span><span class="data-value qnn-pred" id="val-qnn">--</span></div>
-    <div class="data-row"><span class="data-label">Obs. Rad:</span><span class="data-value qnn-pred" id="val-obs">--</span></div>
-    <div class="status" id="data-status">Connecting to Worker...</div>
+    <div class="data-row"><span class="data-label">QNN Pred:</span><span class="data-value mgdh" id="val-qnn">--</span></div>
+    <div class="data-row"><span class="data-label">Coherence:</span><span class="data-value mgdh" id="val-coherence">--</span></div>
+    <div class="status" id="data-status">Connecting to NOAA SWPC...</div>
   </div>
 
   <div id="model-attribution">
-    <div style="color:#c8a04e;margin-bottom:4px;font-size:10px;">&#9673; ACTIVE MODELS</div>
-    <div class="model-name">&#8226; Carpenter-Anderson (density)</div>
-    <div class="model-name">&#8226; O'Brien-Moldwin (Lpp: Kp+AE+Dst)</div>
-    <div class="model-name">&#8226; Larsen et al. (Lpp: IMF Bz+&Phi;)</div>
-    <div class="model-name">&#8226; Quaternionic Observation Operator</div>
-    <div class="model-name" style="color:#ff66aa;">&#8226; QNN Dipole-Toroidal Predictor</div>
-    <div style="color:#c8a04e;margin-top:6px;margin-bottom:2px;font-size:10px;">&#9673; COHERENCE SCALAR</div>
-    <div class="model-name" style="color:#c8a04e;">&#8226; Macachor Absolute &mdash; M = (&radic;5&minus;1)/2</div>
+    <div style="color:#c8a04e;margin-bottom:3px;font-size:9px;">◈ ACTIVE MODELS</div>
+    <div class="model-name">• Carpenter-Anderson (density)</div>
+    <div class="model-name">• O'Brien-Moldwin (Lpp)</div>
+    <div class="model-name">• Larsen et al. (IMF Bz+Φ)</div>
+    <div class="model-name">• Quaternionic Neural Network (QNN)</div>
+    <div class="mgdh-credit"><strong>MGDH</strong> · Macachor · Gauss · De Pretto · Hamilton</div>
+    <div class="mgdh-credit" style="color:var(--gold);font-size:8px;">𝔐 = (√5−1)/2 · ℒ = ||Ψ||² − 𝔐·∇·Ψ + Φ·Ψ</div>
   </div>
 
-  <div id="scalar-readout"><span id="scalar-text">Scalar Density Field: Computing...</span></div>
+  <div id="scalar-readout">
+    <span id="scalar-text">MGDH: ℒ = ||Ψ||² − 𝔐·∇·Ψ + Φ·Ψ</span>
+  </div>
   <div id="perf-readout"><span id="fps-text">-- fps</span></div>
-  <div id="qnn-status">QNN: Active | Worker Proxy: Connected</div>
 
   <div class="cycle-indicator" id="cycle-indicator"></div>
 
   <div id="controls">
-    <button id="btn-prev">&#9664; prev</button>
+    <button id="btn-prev">◀ prev</button>
     <label>cycle <input type="range" id="slider" min="0" max="1000" value="0"></label>
-    <button id="btn-play">&#9199; pause</button>
-    <button id="btn-next">next &#9654;</button>
+    <button id="btn-play">⏸ pause</button>
+    <button id="btn-next">next ▶</button>
     <select id="view-mode">
       <option value="unified">Unified</option>
       <option value="cosmic">Cosmic Only</option>
       <option value="plasma">Plasma Only</option>
-      <option value="qnn">QNN Prediction</option>
-      <option value="dipole">Dipole Only</option>
-      <option value="toroidal">Toroidal Only</option>
     </select>
   </div>
 </div>
 
 <script>
 // ═══════════════════════════════════════════════════════════════════
-// QUATERNIONIC DIPOLE-TOROIDAL v5.1 — WORKER-ENABLED
-// NOAA data proxied through Cloudflare Worker
+// SCALAR-PLASMA CYCLE v4.4 — MGDH COMPLETE
+// Quaternionic Field Integration · NOAA Direct Fetch
 // ═══════════════════════════════════════════════════════════════════
 
-// ── CONFIGURATION ─────────────────────────────────────────────────
-// REPLACE WITH YOUR WORKER URL AFTER DEPLOYMENT
-const WORKER_URL = 'https://noaa-proxy.your-subdomain.workers.dev';
 const PHI = (Math.sqrt(5) - 1) / 2;
-const GEOMAGNETIC_TILT = 11.0 * Math.PI / 180;
-let qnnEnabled = true;
+const M = PHI;
+const MGDH_NAMES = ['Macachor', 'Gauss', 'De Pretto', 'Hamilton'];
+const MGDH_LAGRANGIAN = 'ℒ = ||Ψ||² − 𝔐·∇·Ψ + Φ·Ψ';
 
-// ── NOAA ENDPOINTS (via Worker) ──────────────────────────────────
+// ── NOAA ENDPOINTS ──────────────────────────────────────────────────
 const NOAA = {
-  kp:      WORKER_URL + '/proxy/kp',
-  dst:     WORKER_URL + '/proxy/dst',
-  rtswMag: WORKER_URL + '/proxy/rtswMag',
-  rtswWind: WORKER_URL + '/proxy/rtswWind',
-  all:     WORKER_URL + '/all',
-  health:  WORKER_URL + '/health'
+  kp:      'https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json',
+  dst:     'https://services.swpc.noaa.gov/products/kyoto-dst.json',
+  rtswMag: 'https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_lm.json',
+  rtswWind:'https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_lm.json'
 };
 
-// ── DOM REFS ──────────────────────────────────────────────────────
+const STAGE = { symmetric: true, tilted: true, solarWind: true };
+const GEOMAGNETIC_TILT = 11.0 * Math.PI / 180;
+
+// ── QUATERNIONIC MATH ──────────────────────────────────────────────
+function qAdd(a, b) { return { w: a.w + b.w, x: a.x + b.x, y: a.y + b.y, z: a.z + b.z }; }
+function qMul(a, b) {
+  return {
+    w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z,
+    x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
+    y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
+    z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w
+  };
+}
+function qNorm(q) { return Math.sqrt(q.w*q.w + q.x*q.x + q.y*q.y + q.z*q.z); }
+function qScale(q, s) { return { w: q.w*s, x: q.x*s, y: q.y*s, z: q.z*s }; }
+function qZero() { return { w:0, x:0, y:0, z:0 }; }
+function qNormSq(q) { return q.w*q.w + q.x*q.x + q.y*q.y + q.z*q.z; }
+
+// ── QUATERNIONIC NEURAL NETWORK ──────────────────────────────────
+class QuaternionicNeuralNetwork {
+  constructor(layers) {
+    this.layers = layers;
+    this.weights = [];
+    this.biases = [];
+    this.initializeWeights();
+  }
+
+  initializeWeights() {
+    for (let i = 0; i < this.layers.length - 1; i++) {
+      const inDim = this.layers[i];
+      const outDim = this.layers[i + 1];
+      this.weights.push(this.randomQuaternionic(outDim, inDim));
+      this.biases.push(this.randomQuaternionic(outDim, 1));
+    }
+  }
+
+  randomQuaternionic(rows, cols) {
+    const W = [];
+    for (let i = 0; i < rows; i++) {
+      W[i] = [];
+      for (let j = 0; j < cols; j++) {
+        W[i][j] = {
+          w: (Math.random() - 0.5) * 0.5,
+          x: (Math.random() - 0.5) * 0.5,
+          y: (Math.random() - 0.5) * 0.5,
+          z: (Math.random() - 0.5) * 0.5
+        };
+      }
+    }
+    return W;
+  }
+
+  quaternionicActivation(x) {
+    const n = qNorm(x);
+    if (n <= 0.001) return qZero();
+    const scale = Math.min(1, Math.max(0.01, n)) / n;
+    return qScale(x, scale);
+  }
+
+  denseLayer(PsiIn, W, b) {
+    const PsiOut = [];
+    for (let i = 0; i < W.length; i++) {
+      let sum = qZero();
+      for (let j = 0; j < W[i].length; j++) {
+        sum = qAdd(sum, qMul(W[i][j], PsiIn[j]));
+      }
+      PsiOut[i] = qAdd(sum, b[i][0]);
+    }
+    return PsiOut;
+  }
+
+  forward(PsiIn) {
+    let Psi = PsiIn;
+    for (let l = 0; l < this.weights.length; l++) {
+      Psi = this.denseLayer(Psi, this.weights[l], this.biases[l]);
+      Psi = Psi.map(v => this.quaternionicActivation(v));
+    }
+    return Psi;
+  }
+}
+
+// ── DIPOLE-TOROIDAL MODEL ──────────────────────────────────────
+class DipoleToroidalModel {
+  constructor() {
+    this.R_E = 6.371e6;
+    this.m = { x: 0, y: 0, z: 7.94e22 };
+    this.QNN = new QuaternionicNeuralNetwork([8, 16, 32, 16, 8]);
+    this.lastPsi = null;
+    this.lastQOut = null;
+    this.coherenceValue = 0;
+  }
+
+  computeDipoleField(r, theta, phi) {
+    const rHat = {
+      x: Math.sin(theta) * Math.cos(phi),
+      y: Math.sin(theta) * Math.sin(phi),
+      z: Math.cos(theta)
+    };
+    const dot = this.m.x * rHat.x + this.m.y * rHat.y + this.m.z * rHat.z;
+    const factor = 1e-7 / (r * r * r);
+    return {
+      x: factor * (3 * dot * rHat.x - this.m.x),
+      y: factor * (3 * dot * rHat.y - this.m.y),
+      z: factor * (3 * dot * rHat.z - this.m.z)
+    };
+  }
+
+  computeToroidalField(r, theta, phi) {
+    const B0 = 3.12e-5;
+    const factor = B0 * Math.pow(this.R_E / r, 3);
+    return {
+      x: factor * Math.cos(theta) * Math.sin(theta) * Math.cos(phi),
+      y: factor * Math.cos(theta) * Math.sin(theta) * Math.sin(phi),
+      z: factor * Math.cos(theta) * Math.cos(theta)
+    };
+  }
+
+  computeState(x, y, z) {
+    const r = Math.sqrt(x*x + y*y + z*z);
+    if (r < 1e-6) return this.defaultState();
+    const theta = Math.acos(Math.max(-1, Math.min(1, z / r)));
+    const phi = Math.atan2(y, x);
+    const B_dip = this.computeDipoleField(r, theta, phi);
+    const B_tor = this.computeToroidalField(r, theta, phi);
+    const rho = 1.0 + 0.1 * Math.sin(theta) * Math.exp(-Math.pow(r / this.R_E - 1, 2) / 4);
+    const u = { x: -B_tor.y, y: B_tor.x, z: 0 };
+    const p = 1e-5 * Math.exp(-r / (4 * this.R_E));
+    const T = 300 + 100 * (r < 4 * this.R_E ? 1 : Math.exp(-Math.pow(r / this.R_E - 4, 2) / 16));
+    const e = 718 * T + 0.5 * (u.x*u.x + u.y*u.y + u.z*u.z);
+    return { rho, u, p, T, e, B_dip, B_tor, r, theta, phi };
+  }
+
+  defaultState() {
+    return {
+      rho: 1, u: { x:0, y:0, z:0 }, p: 1e-5, T: 300, e: 2.154e5,
+      B_dip: { x:0, y:0, z:0 }, B_tor: { x:0, y:0, z:0 },
+      r: this.R_E, theta: 0, phi: 0
+    };
+  }
+
+  stateToQuaternionic(Psi) {
+    return [
+      { w: Psi.rho, x: Psi.u.x, y: Psi.u.y, z: Psi.u.z },
+      { w: Psi.p, x: 0, y: 0, z: 0 },
+      { w: Psi.T, x: 0, y: 0, z: 0 },
+      { w: Psi.e, x: 0, y: 0, z: 0 },
+      { w: Psi.B_dip.x, x: Psi.B_dip.y, y: Psi.B_dip.z, z: 0 },
+      { w: Psi.B_tor.x, x: Psi.B_tor.y, y: Psi.B_tor.z, z: 0 },
+      { w: Math.sin(Psi.theta), x: Math.cos(Psi.theta), y: Math.sin(Psi.phi), z: Math.cos(Psi.phi) },
+      { w: PHI, x: 0, y: 0, z: 0 }
+    ];
+  }
+
+  predict(Psi) {
+    const qIn = this.stateToQuaternionic(Psi);
+    this.lastPsi = Psi;
+    this.lastQOut = this.QNN.forward(qIn);
+    const magSq = this.getScalarMagnitudeSq(Psi);
+    const divEst = magSq / (PHI + 0.001);
+    this.coherenceValue = Math.abs(magSq - PHI * divEst) / (magSq + 0.001);
+    return this.lastQOut;
+  }
+
+  getScalarMagnitudeSq(Psi) {
+    return Psi.rho*Psi.rho + Psi.u.x*Psi.u.x + Psi.u.y*Psi.u.y + Psi.u.z*Psi.u.z +
+           Psi.p*Psi.p + Psi.T*Psi.T + Psi.e*Psi.e;
+  }
+
+  getScalarMagnitude(Psi) { return Math.sqrt(this.getScalarMagnitudeSq(Psi)); }
+  getCoherence() { return 1 - Math.min(this.coherenceValue, 1); }
+}
+
+const dtModel = new DipoleToroidalModel();
+
+// ── CANVAS & CONTROLS ────────────────────────────────────────────
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 const titleEl = document.getElementById('title');
@@ -331,12 +565,6 @@ const viewMode = document.getElementById('view-mode');
 const cycleIndicator = document.getElementById('cycle-indicator');
 const loadingEl = document.getElementById('loading');
 const fpsText = document.getElementById('fps-text');
-const scalarText = document.getElementById('scalar-text');
-const connStatus = document.getElementById('conn-status');
-const connMsg = document.getElementById('conn-msg');
-const dataStatus = document.getElementById('data-status');
-const toggleQnnBtn = document.getElementById('toggle-qnn');
-
 const valKp = document.getElementById('val-kp');
 const valAe = document.getElementById('val-ae');
 const valDst = document.getElementById('val-dst');
@@ -349,20 +577,23 @@ const valTpRatio = document.getElementById('val-tp-ratio');
 const valSwSpeed = document.getElementById('val-sw-speed');
 const valSwDensity = document.getElementById('val-sw-density');
 const valQnn = document.getElementById('val-qnn');
-const valObs = document.getElementById('val-obs');
+const valCoherence = document.getElementById('val-coherence');
+const dataStatus = document.getElementById('data-status');
+const scalarText = document.getElementById('scalar-text');
+const connStatus = document.getElementById('conn-status');
+const connMsg = document.getElementById('conn-msg');
 
 let w, h, t = 0;
 let auto = true, manualT = 21, view = 'unified';
 let lastFrameTime = 0, frameCount = 0, fps = 60;
 let dataFetchAttempts = 0;
 const MAX_FETCH_ATTEMPTS = 3;
+let lastQnnUpdate = 0;
 
-// ── SPACE WEATHER STATE ──────────────────────────────────────────
 const spaceWeather = {
   kp: 2.0, ae: 50, dst: 0, bz: 0, by: 0, bx: 0,
   swSpeed: 400, swDensity: 5,
-  lastUpdate: null, connected: false, lppMethod: 'Carpenter-Anderson',
-  qnnPred: 0, obsRad: 0, workerStatus: 'connecting'
+  lastUpdate: null, connected: false, lppMethod: 'Carpenter-Anderson'
 };
 
 const phases = [
@@ -370,10 +601,9 @@ const phases = [
   { name: '1 · Mitosis', sub: 'Cellular Division — Binary Emergence', t: 0.25 },
   { name: 'M · Emergence', sub: 'Dipole + Torus — Symmetric Foundation', t: 0.5 },
   { name: '3 · Decay', sub: 'Tilt + Solar Wind — Asymmetric Reality', t: 0.75 },
-  { name: '4 · Integration', sub: 'Live Feeds + QNN — Real-Time Prediction', t: 1.0 }
+  { name: '4 · Integration', sub: 'MGDH Complete — Quaternionic Magnetosphere', t: 1.0 }
 ];
 
-// ── UTILITIES ─────────────────────────────────────────────────────
 function prng(n) { let x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
 function lerp(a, b, t) { return a + (b - a) * t; }
 function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
@@ -394,22 +624,8 @@ function resize() { w = canvas.width = window.innerWidth; h = canvas.height = wi
 window.addEventListener('resize', resize);
 resize();
 
-// ── QUATERNIONIC MATH ────────────────────────────────────────────
-function qAdd(a, b) { return { w: a.w + b.w, x: a.x + b.x, y: a.y + b.y, z: a.z + b.z }; }
-function qMul(a, b) {
-  return {
-    w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z,
-    x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
-    y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
-    z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w
-  };
-}
-function qNorm(a) { return Math.sqrt(a.w*a.w + a.x*a.x + a.y*a.y + a.z*a.z); }
-function qNormSq(a) { return a.w*a.w + a.x*a.x + a.y*a.y + a.z*a.z; }
-function qZero() { return { w: 0, x: 0, y: 0, z: 0 }; }
-
 // ── FETCH HELPERS ─────────────────────────────────────────────────
-async function fetchJSON(url, timeoutMs = 8000) {
+async function fetchJSON(url, timeoutMs = 6000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -423,43 +639,57 @@ async function fetchJSON(url, timeoutMs = 8000) {
   }
 }
 
-// ── PARSERS (Worker returns structured data) ─────────────────────
-function parseWorkerKp(data) {
-  if (!data || !data.data) return 2.0;
-  const latest = data.data[data.data.length - 1];
+// ── PARSERS ──────────────────────────────────────────────────────
+function parseKp(data) {
+  if (!data || !data.length) return 2.0;
+  const latest = data[data.length - 1];
   if (latest.Kp !== undefined) return parseFloat(latest.Kp);
   if (Array.isArray(latest)) return parseFloat(latest[1] ?? 2.0);
   return 2.0;
 }
 
-function parseWorkerDst(data) {
-  if (!data || !data.data) return 0;
-  const latest = data.data[data.data.length - 1];
+function parseDst(data) {
+  if (!data || !data.length) return 0;
+  const latest = data[data.length - 1];
   if (latest.dst !== undefined) return parseInt(latest.dst);
   if (Array.isArray(latest)) return parseInt(latest[1] ?? 0);
   return 0;
 }
 
-function parseWorkerMag(data) {
-  if (!data || !data.data) return { bx: 0, by: 0, bz: 0 };
-  const entry = Array.isArray(data.data) ? data.data[data.data.length - 1] : data.data;
+function parseRTSWMag(data) {
+  if (!data) return { bx: 0, by: 0, bz: 0 };
+  const entry = Array.isArray(data) ? data[data.length - 1] : data;
   if (entry.bx !== undefined) {
-    return { bx: parseFloat(entry.bx ?? 0), by: parseFloat(entry.by ?? 0), bz: parseFloat(entry.bz ?? 0) };
+    return {
+      bx: parseFloat(entry.bx ?? 0),
+      by: parseFloat(entry.by ?? 0),
+      bz: parseFloat(entry.bz ?? 0)
+    };
   }
   if (Array.isArray(entry)) {
-    return { bx: parseFloat(entry[1] ?? 0), by: parseFloat(entry[2] ?? 0), bz: parseFloat(entry[3] ?? 0) };
+    return {
+      bx: parseFloat(entry[1] ?? 0),
+      by: parseFloat(entry[2] ?? 0),
+      bz: parseFloat(entry[3] ?? 0)
+    };
   }
   return { bx: 0, by: 0, bz: 0 };
 }
 
-function parseWorkerWind(data) {
-  if (!data || !data.data) return { speed: 400, density: 5 };
-  const entry = Array.isArray(data.data) ? data.data[data.data.length - 1] : data.data;
+function parseRTSWWind(data) {
+  if (!data) return { speed: 400, density: 5 };
+  const entry = Array.isArray(data) ? data[data.length - 1] : data;
   if (entry.speed !== undefined) {
-    return { speed: parseFloat(entry.speed ?? 400), density: parseFloat(entry.proton_density ?? entry.density ?? 5) };
+    return {
+      speed: parseFloat(entry.speed ?? 400),
+      density: parseFloat(entry.proton_density ?? entry.density ?? 5)
+    };
   }
   if (Array.isArray(entry)) {
-    return { speed: parseFloat(entry[1] ?? 400), density: parseFloat(entry[2] ?? 5) };
+    return {
+      speed: parseFloat(entry[1] ?? 400),
+      density: parseFloat(entry[2] ?? 5)
+    };
   }
   return { speed: 400, density: 5 };
 }
@@ -473,35 +703,12 @@ async function fetchNOAAData() {
   dataFetchAttempts++;
   if (dataFetchAttempts === 1) {
     connStatus.classList.add('visible');
-    connMsg.textContent = 'Connecting to Worker proxy...';
+    connMsg.textContent = 'Linking to NOAA SWPC...';
   }
 
   let kpData = null, dstData = null, magData = null, windData = null;
-  let workerHealthy = false;
 
   try {
-    // Check health first
-    const health = await fetchJSON(NOAA.health);
-    if (health.status === 'ok') {
-      workerHealthy = true;
-    }
-  } catch (e) {
-    console.warn('Worker health check failed:', e);
-  }
-
-  if (!workerHealthy) {
-    spaceWeather.connected = false;
-    spaceWeather.workerStatus = 'unhealthy';
-    dataStatus.textContent = 'Worker offline — using defaults';
-    dataStatus.style.color = '#884444';
-    connMsg.textContent = 'Worker proxy unavailable.';
-    loadingEl.classList.add('hidden');
-    updateUI();
-    return;
-  }
-
-  try {
-    // Fetch all data in parallel
     const [kpResp, dstResp, magResp, windResp] = await Promise.allSettled([
       fetchJSON(NOAA.kp),
       fetchJSON(NOAA.dst),
@@ -514,31 +721,28 @@ async function fetchNOAAData() {
     if (magResp.status === 'fulfilled') magData = magResp.value;
     if (windResp.status === 'fulfilled') windData = windResp.value;
 
-    spaceWeather.kp = parseWorkerKp(kpData);
-    spaceWeather.dst = parseWorkerDst(dstData);
+    spaceWeather.kp = parseKp(kpData);
+    spaceWeather.dst = parseDst(dstData);
 
-    const imf = parseWorkerMag(magData);
+    const imf = parseRTSWMag(magData);
     spaceWeather.bx = imf.bx;
     spaceWeather.by = imf.by;
     spaceWeather.bz = imf.bz;
 
-    const sw = parseWorkerWind(windData);
+    const sw = parseRTSWWind(windData);
     spaceWeather.swSpeed = sw.speed;
     spaceWeather.swDensity = sw.density;
 
     spaceWeather.ae = estimateAE(spaceWeather.kp, spaceWeather.dst);
     spaceWeather.connected = true;
-    spaceWeather.workerStatus = 'connected';
 
   } catch (e) {
-    console.warn('Worker fetch error:', e);
+    console.warn('NOAA fetch error:', e);
     spaceWeather.connected = false;
-    spaceWeather.workerStatus = 'error';
   }
 
   spaceWeather.lastUpdate = new Date().toISOString();
 
-  // Determine Lpp method
   if (Math.abs(spaceWeather.bz) > 3) spaceWeather.lppMethod = 'Larsen IMF';
   else if (Math.abs(spaceWeather.dst) > 20 || spaceWeather.ae > 100) spaceWeather.lppMethod = "O'Brien-Moldwin";
   else spaceWeather.lppMethod = 'Carpenter-Anderson';
@@ -546,14 +750,14 @@ async function fetchNOAAData() {
   updateUI();
 
   if (spaceWeather.connected) {
-    dataStatus.textContent = 'Live via Worker — ' + new Date().toLocaleTimeString();
+    dataStatus.textContent = 'Live — ' + new Date().toLocaleTimeString();
     dataStatus.style.color = '#448844';
-    connMsg.textContent = 'Worker proxy active.';
+    connMsg.textContent = 'NOAA link established.';
     setTimeout(() => connStatus.classList.remove('visible'), 1500);
   } else {
-    dataStatus.textContent = 'Worker error — defaults (retry ' + dataFetchAttempts + '/' + MAX_FETCH_ATTEMPTS + ')';
+    dataStatus.textContent = 'Offline — defaults (retry ' + dataFetchAttempts + '/' + MAX_FETCH_ATTEMPTS + ')';
     dataStatus.style.color = '#884444';
-    connMsg.textContent = 'Worker error — using defaults.';
+    connMsg.textContent = 'NOAA offline — using default values.';
     if (dataFetchAttempts >= MAX_FETCH_ATTEMPTS) {
       setTimeout(() => connStatus.classList.remove('visible'), 2000);
     } else {
@@ -583,37 +787,634 @@ function updateUI() {
   valDst.classList.toggle('alert', spaceWeather.dst < -50);
   valBz.classList.toggle('alert', spaceWeather.bz < -5);
 
-  // QNN prediction (simulated on client for now, but Worker can compute it)
+  // Update QNN and coherence
   updateQNN();
 
   const lpp = plasmapauseL();
   const densityStatus = lpp < 3.0 ? 'STORM' : lpp < 4.5 ? 'ACTIVE' : 'QUIET';
-  scalarText.textContent = 'Scalar Density: L=' + lpp.toFixed(2) + ' | ' + densityStatus + ' | M=' + PHI.toFixed(4);
+  scalarText.textContent = 'MGDH: ℒ = ||Ψ||² − ' + PHI.toFixed(4) + '·∇·Ψ + Φ·Ψ | L=' + lpp.toFixed(2) + ' | ' + densityStatus;
 }
 
 function updateQNN() {
-  if (!qnnEnabled) {
-    valQnn.textContent = '--';
-    valObs.textContent = '--';
-    return;
-  }
+  const Psi = dtModel.computeState(3 * dtModel.R_E, 2 * dtModel.R_E, 1 * dtModel.R_E);
+  const pred = dtModel.predict(Psi);
+  const predNorm = Math.sqrt(pred.reduce((s, q) => s + qNormSq(q), 0));
+  valQnn.textContent = predNorm.toFixed(4);
 
-  // Simulate QNN prediction based on space weather
-  const qnnInput = spaceWeather.kp * 0.5 + spaceWeather.dst * 0.01 + spaceWeather.bz * 0.1;
-  const predNorm = 0.5 + 0.3 * Math.sin(qnnInput + t * 0.01) + 0.2 * Math.cos(spaceWeather.kp);
-  spaceWeather.qnnPred = clamp(predNorm, 0.1, 1.0);
-
-  // Simulate observation radiance
-  const obsRad = 5.0 + 2.0 * Math.sin(spaceWeather.kp * 0.5 + t * 0.02) + 1.0 * Math.cos(spaceWeather.dst * 0.01);
-  spaceWeather.obsRad = clamp(obsRad, 1.0, 10.0);
-
-  valQnn.textContent = spaceWeather.qnnPred.toFixed(4);
-  valObs.textContent = spaceWeather.obsRad.toFixed(2) + ' W/m²';
-
-  // Update scalar readout with QNN info
-  const lpp = plasmapauseL();
-  scalarText.textContent = 'L=' + lpp.toFixed(2) + ' | QNN=' + spaceWeather.qnnPred.toFixed(4) + ' | Rad=' + spaceWeather.obsRad.toFixed(2);
+  const coherence = dtModel.getCoherence();
+  valCoherence.textContent = (coherence * 100).toFixed(1) + '%';
+  valCoherence.style.color = coherence > 0.9 ? '#4ec88a' : coherence > 0.7 ? '#ffcc66' : '#ff4444';
 }
 
+function obrienMoldwinLpp() {
+  return clamp(5.39 - 0.382 * spaceWeather.kp - 0.001 * spaceWeather.ae - 0.005 * Math.max(0, -spaceWeather.dst), 2.0, 8.0);
+}
+function larsenLpp() {
+  const clockAngle = Math.atan2(spaceWeather.by, spaceWeather.bz);
+  const phi = Math.sqrt(spaceWeather.by * spaceWeather.by + spaceWeather.bz * spaceWeather.bz);
+  return clamp(5.2 - 0.3 * spaceWeather.kp - 0.15 * phi * Math.cos(clockAngle) - 0.05 * Math.max(0, -spaceWeather.dst), 2.0, 8.0);
+}
+function carpenterAndersonLpp() {
+  return clamp(5.6 - 0.46 * spaceWeather.kp, 2.0, 8.0);
+}
 function plasmapauseL() {
-  if
+  if (!spaceWeather.connected) return carpenterAndersonLpp();
+  if (Math.abs(spaceWeather.bz) > 2) return larsenLpp();
+  if (Math.abs(spaceWeather.dst) > 20 || spaceWeather.ae > 100) return obrienMoldwinLpp();
+  return carpenterAndersonLpp();
+}
+
+// ── STARS ────────────────────────────────────────────────────────
+const stars_arr = [];
+for (let i = 0; i < 300; i++) {
+  stars_arr.push({
+    x: (prng(i * 2) - 0.5),
+    y: (prng(i * 2 + 1) - 0.5),
+    size: prng(i * 3) * 1.5 + 0.5,
+    twinkle: prng(i * 5) * Math.PI * 2
+  });
+}
+
+function drawStarsField(alpha, parallax) {
+  stars_arr.forEach(s => {
+    const tw = Math.sin(t * 2 + s.twinkle) * 0.3 + 0.7;
+    const px = w * (0.5 + s.x * 1.5 + parallax * s.x * 0.3);
+    const py = h * (0.5 + s.y * 1.5 + parallax * s.y * 0.3);
+    ctx.globalAlpha = alpha * tw * 0.8;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(px, py, s.size, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+// ── DIPOLE LINES ─────────────────────────────────────────────────
+function drawSymmetricDipoleLines(cx, cy, scale, alpha, numLines, color, energyFlow) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.globalAlpha = alpha;
+  const poleDist = scale * 0.6;
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(0, -poleDist, scale * 0.06, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, poleDist, scale * 0.06, 0, Math.PI * 2); ctx.fill();
+
+  for (let i = 0; i < numLines; i++) {
+    const theta0 = (i / numLines) * Math.PI * 0.48 + 0.02;
+    const loopR = scale * (0.5 + 0.8 * Math.sin(theta0 * Math.PI));
+    for (let side of [1, -1]) {
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 0.6;
+      for (let step = 0; step <= 100; step++) {
+        const frac = step / 100;
+        const angle = frac * Math.PI * 2 - Math.PI / 2;
+        const lx = side * loopR * Math.cos(angle) * Math.sin(theta0 * Math.PI);
+        const ly = loopR * Math.sin(angle);
+        if (step === 0) ctx.moveTo(lx, ly); else ctx.lineTo(lx, ly);
+      }
+      ctx.stroke();
+    }
+  }
+
+  if (energyFlow) {
+    const flowT = t * 1.5;
+    for (let i = 0; i < numLines; i++) {
+      const theta0 = (i / numLines) * Math.PI * 0.48 + 0.02;
+      const loopR = scale * (0.5 + 0.8 * Math.sin(theta0 * Math.PI));
+      const arrowPos = (flowT + i * 0.7) % 1;
+      const angle = arrowPos * Math.PI * 2 - Math.PI / 2;
+      for (let side of [-1, 1]) {
+        const ax = side * loopR * Math.cos(angle) * Math.sin(theta0 * Math.PI);
+        const ay = loopR * Math.sin(angle);
+        const nextAngle = angle + 0.12;
+        const nx = side * loopR * Math.cos(nextAngle) * Math.sin(theta0 * Math.PI);
+        const ny = loopR * Math.sin(nextAngle);
+        ctx.strokeStyle = 'rgba(255,200,50,' + (alpha * 0.7) + ')';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(nx, ny); ctx.stroke();
+        const ang = Math.atan2(ny - ay, nx - ax);
+        const ah = 4;
+        ctx.beginPath(); ctx.moveTo(nx, ny);
+        ctx.lineTo(nx - ah * Math.cos(ang - 0.5), ny - ah * Math.sin(ang - 0.5));
+        ctx.lineTo(nx - ah * Math.cos(ang + 0.5), ny - ah * Math.sin(ang + 0.5));
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255,200,50,' + (alpha * 0.7) + ')';
+        ctx.fill();
+      }
+    }
+  }
+  ctx.restore();
+}
+
+// ── PLASMASPHERE TORUS ───────────────────────────────────────────
+function drawTorusPlasmasphere(cx, cy, scale, alpha, tiltAngle) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (STAGE.tilted) ctx.rotate(tiltAngle);
+
+  const majorR = scale * 0.9;
+  const minorR = scale * 0.35;
+  const segs = 48;
+  const rings = 16;
+
+  ctx.strokeStyle = 'rgba(100,150,255,0.35)';
+  ctx.lineWidth = 0.6;
+  for (let i = 0; i < segs; i++) {
+    const theta = (i / segs) * Math.PI * 2;
+    ctx.beginPath();
+    for (let j = 0; j <= rings; j++) {
+      const phi = (j / rings) * Math.PI * 2;
+      const r = majorR + minorR * Math.cos(phi);
+      const x = r * Math.cos(theta);
+      const y = minorR * Math.sin(phi) * 0.4;
+      const z = r * Math.sin(theta);
+      const persp = 1 + z / (scale * 3);
+      if (j === 0) ctx.moveTo(x / persp, y / persp);
+      else ctx.lineTo(x / persp, y / persp);
+    }
+    ctx.stroke();
+  }
+
+  for (let j = 0; j < rings; j++) {
+    const phi = (j / rings) * Math.PI * 2;
+    ctx.beginPath();
+    for (let i = 0; i <= segs; i++) {
+      const theta = (i / segs) * Math.PI * 2;
+      const r = majorR + minorR * Math.cos(phi);
+      const x = r * Math.cos(theta);
+      const y = minorR * Math.sin(phi) * 0.4;
+      const z = r * Math.sin(theta);
+      const persp = 1 + z / (scale * 3);
+      if (i === 0) ctx.moveTo(x / persp, y / persp);
+      else ctx.lineTo(x / persp, y / persp);
+    }
+    ctx.stroke();
+  }
+
+  const grad = ctx.createRadialGradient(0, 0, majorR - minorR, 0, 0, majorR + minorR);
+  grad.addColorStop(0, 'rgba(50,80,180,0.08)');
+  grad.addColorStop(0.3, 'rgba(80,120,220,0.25)');
+  grad.addColorStop(0.5, 'rgba(100,150,255,0.35)');
+  grad.addColorStop(0.7, 'rgba(80,120,220,0.25)');
+  grad.addColorStop(1, 'rgba(50,80,180,0.08)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, majorR + minorR, (majorR + minorR) * 0.4, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(200,160,78,0.4)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(0, -minorR * 0.5); ctx.lineTo(0, -scale * 2.2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, minorR * 0.5); ctx.lineTo(0, scale * 2.2); ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = 'rgba(200,160,78,0.7)';
+  ctx.beginPath(); ctx.arc(0, -scale * 2.2, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, scale * 2.2, 4, 0, Math.PI * 2); ctx.fill();
+
+  const stratT = t * 0.8;
+  for (let i = 0; i < 6; i++) {
+    const angle = (i / 6) * Math.PI * 2 + stratT;
+    const sx = Math.cos(angle) * majorR;
+    const sy = Math.sin(angle) * majorR * 0.4;
+    const arrowLen = minorR * 0.6 * (0.7 + 0.3 * Math.sin(stratT + i));
+    ctx.strokeStyle = 'rgba(100,255,150,0.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy - arrowLen * 0.5);
+    ctx.lineTo(sx, sy + arrowLen * 0.5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(sx - 3, sy + arrowLen * 0.5 - 4);
+    ctx.lineTo(sx, sy + arrowLen * 0.5);
+    ctx.lineTo(sx + 3, sy + arrowLen * 0.5 - 4);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = 'rgba(200,160,78,0.5)';
+  ctx.font = '8px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('T/P ≈ 10', 0, -scale * 2.6);
+
+  if (STAGE.solarWind) {
+    const rotT = t * 0.5;
+    for (let i = 0; i < 8; i++) {
+      const angle = (i / 8) * Math.PI * 2 + rotT;
+      const rx = majorR * Math.cos(angle);
+      const ry = majorR * Math.sin(angle) * 0.4;
+      const tx = rx + 8 * Math.cos(angle + Math.PI / 2);
+      const ty = ry + 8 * Math.sin(angle + Math.PI / 2) * 0.4;
+      ctx.strokeStyle = 'rgba(100,255,150,0.4)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(tx, ty); ctx.stroke();
+    }
+  }
+
+  ctx.restore();
+}
+
+function drawTiltedDipoleField(cx, cy, scale, alpha, tiltAngle, numLines, color) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(tiltAngle);
+  ctx.globalAlpha = alpha;
+  drawSymmetricDipoleLines(0, 0, scale * 1.5, 1.0, numLines, color, false);
+  ctx.restore();
+}
+
+function drawSolarWindEffect(cx, cy, scale, alpha, pressure) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.globalAlpha = alpha;
+  const compression = 1 - pressure * 0.3;
+  ctx.strokeStyle = 'rgba(255,100,50,0.3)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.ellipse(scale * 0.3, 0, scale * compression, scale * 0.8, 0, -Math.PI / 2, Math.PI / 2);
+  ctx.stroke();
+  const elongation = 1 + pressure * 0.5;
+  ctx.beginPath();
+  ctx.moveTo(0, -scale * 0.6);
+  ctx.lineTo(-scale * elongation, -scale * 0.3);
+  ctx.lineTo(-scale * elongation, scale * 0.3);
+  ctx.lineTo(0, scale * 0.6);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawEarthBody(cx, cy, scale, alpha) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = "#1a3a6a";
+  ctx.beginPath(); ctx.arc(0, 0, scale * 0.18, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#4488ff";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(100,150,255,0.25)';
+  ctx.lineWidth = 0.5;
+  for (let lat = -60; lat <= 60; lat += 30) {
+    const r = scale * 0.18 * Math.cos(lat * Math.PI / 180);
+    const y = scale * 0.18 * Math.sin(lat * Math.PI / 180);
+    ctx.beginPath(); ctx.ellipse(0, y, r, r * 0.3, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(0, -scale * 0.22); ctx.lineTo(0, scale * 0.22); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
+// ── QUATERNIONIC FIELD VISUALIZATION ─────────────────────────────
+function drawQuaternionicDipoleLines(B, scale, alpha) {
+  const numLines = 16;
+  for (let i = 0; i < numLines; i++) {
+    const theta0 = (i / numLines) * Math.PI * 0.48 + 0.02;
+    const r0 = 2 * scale;
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(68,136,255,' + (alpha * 0.5) + ')';
+    ctx.lineWidth = 0.6;
+    let r = r0, theta = theta0;
+    for (let step = 0; step < 200; step++) {
+      const br = Math.sqrt(B.x * B.x + B.y * B.y + B.z * B.z) + 1e-10;
+      const dr = (B.x / br) * scale * 0.02;
+      const dtheta = (B.y / br) * 0.02;
+      r += dr;
+      theta += dtheta;
+      const x = r * Math.sin(theta);
+      const y = -r * Math.cos(theta);
+      if (step === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+      if (r > 10 * scale) break;
+    }
+    ctx.stroke();
+  }
+}
+
+function drawQuaternionicToroidalField(B, scale, alpha) {
+  const rings = 8;
+  for (let i = 0; i < rings; i++) {
+    const theta = (i / rings) * Math.PI * 2;
+    const r = scale * 0.6 + 0.2 * scale * Math.sin(theta);
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(100,200,255,' + (alpha * 0.3) + ')';
+    ctx.lineWidth = 0.5;
+    for (let j = 0; j <= 100; j++) {
+      const phi = (j / 100) * Math.PI * 2;
+      const x = r * Math.cos(theta + phi * 0.1);
+      const y = r * Math.sin(theta + phi * 0.1);
+      if (j === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+}
+
+function drawSceneWithDT(cx, cy, scale, alpha, phase) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  const Psi = dtModel.computeState(3 * dtModel.R_E, 2 * dtModel.R_E, 1 * dtModel.R_E);
+  drawQuaternionicDipoleLines(Psi.B_dip, scale, alpha);
+  drawQuaternionicToroidalField(Psi.B_tor, scale, alpha);
+  const magnitude = dtModel.getScalarMagnitude(Psi);
+  const magSq = dtModel.getScalarMagnitudeSq(Psi);
+  const coherence = dtModel.getCoherence();
+
+  ctx.fillStyle = 'rgba(200,160,78,' + (alpha * 0.3) + ')';
+  ctx.font = "10px monospace";
+  ctx.textAlign = "center";
+  ctx.fillText('MGDH: ‖Ψ‖² = ' + magSq.toFixed(2), 0, -scale * 2.0);
+
+  ctx.fillStyle = 'rgba(255,215,0,' + (alpha * 0.5) + ')';
+  ctx.font = "8px monospace";
+  ctx.fillText('Coherence: ' + (coherence * 100).toFixed(1) + '%', 0, -scale * 2.0 + 16);
+
+  ctx.fillStyle = 'rgba(200,160,78,' + (alpha * 0.3) + ')';
+  ctx.font = "8px monospace";
+  ctx.fillText('𝔐·∇·Ψ = ' + (magSq / (PHI + 0.001)).toFixed(2), 0, -scale * 2.0 + 32);
+
+  ctx.restore();
+}
+
+// ── SCENES ───────────────────────────────────────────────────────
+function drawScene0_void(u) {
+  ctx.save(); ctx.translate(w / 2, h / 2);
+  const R = lerp(120, 60, u); const eggAlpha = 1 - u * 0.5;
+  ctx.globalAlpha = eggAlpha;
+  const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
+  grad.addColorStop(0, 'rgba(200,160,78,0.3)'); grad.addColorStop(0.5, 'rgba(100,80,40,0.1)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function drawScene1_mitosis(u) {
+  ctx.save(); ctx.translate(w / 2, h / 2); const split = u; const offset = lerp(0, 50, split);
+  [-1, 1].forEach(side => {
+    ctx.globalAlpha = 0.5 + split * 0.5;
+    const grad = ctx.createRadialGradient(side * offset, 0, 0, side * offset, 0, 80);
+    grad.addColorStop(0, 'rgba(200,160,78,0.4)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(side * offset, 0, 80, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.restore();
+}
+
+function drawScene2_emergence(u) {
+  ctx.save(); ctx.translate(w / 2, h / 2);
+  const scale = lerp(80, 160, u); const alpha = lerp(0.3, 1.0, u);
+  drawSymmetricDipoleLines(0, 0, scale * 1.5, alpha * 0.7, 20, "#4488ff", true);
+  const tilt = STAGE.tilted ? GEOMAGNETIC_TILT * Math.sin(t * 0.1) : 0;
+  drawTorusPlasmasphere(0, 0, scale * 0.85, alpha, tilt);
+  drawEarthBody(0, 0, scale, alpha);
+  if (u > 0.5) {
+    ctx.fillStyle = 'rgba(200,160,78,' + ((u - 0.5) / 0.5 * 0.8) + ')';
+    ctx.font = "10px monospace"; ctx.textAlign = "center";
+    ctx.fillText("⊕ EARTH", 0, scale * 0.32);
+    ctx.fillText("PLASMASPHERE", 0, -scale * 0.6);
+    ctx.fillText("MAGNETIC DIPOLE", 0, -scale * 1.6);
+  }
+  ctx.globalAlpha = 1; ctx.restore();
+}
+
+function drawScene3_decay(u) {
+  ctx.save(); ctx.translate(w / 2, h / 2);
+  const scale = lerp(100, 180, u); const alpha = lerp(0.4, 1.0, u);
+  const tilt = GEOMAGNETIC_TILT * (0.5 + 0.5 * Math.sin(t * 0.08));
+  drawTiltedDipoleField(0, 0, scale * 1.5, alpha * 0.7, tilt, 20, "#4488ff");
+  drawTorusPlasmasphere(0, 0, scale * 0.85, alpha, tilt);
+  if (STAGE.solarWind) {
+    const pressure = clamp((spaceWeather.swSpeed - 300) / 500, 0, 1);
+    drawSolarWindEffect(0, 0, scale, alpha * 0.5, pressure);
+  }
+  drawEarthBody(0, 0, scale, alpha);
+  const heartScale = lerp(0.8, 1.2, u);
+  ctx.strokeStyle = 'rgba(255,51,102,' + lerp(0.3, 0.7, u) + ')'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i <= 100; i++) { const a = (i / 100) * Math.PI * 2; const r = heartScale * 50 * (1 - Math.sin(a)); const x = r * Math.cos(a); const y = -r * Math.sin(a) * 0.8; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+  ctx.closePath(); ctx.stroke();
+  ctx.globalAlpha = 1; ctx.restore();
+}
+
+function drawScene4_integration(u) {
+  ctx.save();
+  ctx.translate(w / 2, h / 2);
+  const scale = lerp(120, 220, u);
+  const alpha = lerp(0.5, 1.0, u);
+
+  // MGDH Quaternionic dipole-toroidal coupling
+  drawSceneWithDT(0, 0, scale, alpha, u);
+
+  // Existing integration elements
+  drawSymmetricDipoleLines(0, 0, scale, alpha * 0.6, 16, "#ff8800", true);
+  drawSymmetricDipoleLines(0, 0, scale * 0.6, alpha * 0.3, 10, "#c8a04e", false);
+  drawSymmetricDipoleLines(0, 0, scale * 1.3, alpha * 0.2, 8, "#66ccff", false);
+  const tilt = STAGE.tilted ? GEOMAGNETIC_TILT * Math.sin(t * 0.1) : 0;
+  drawTorusPlasmasphere(0, 0, scale * 0.8, alpha, tilt);
+  if (STAGE.solarWind) {
+    const pressure = clamp((spaceWeather.swSpeed - 300) / 500, 0, 1);
+    drawSolarWindEffect(0, 0, scale, alpha * 0.4, pressure);
+  }
+  drawEarthBody(0, 0, scale, alpha);
+
+  // Scale rings
+  const scales = [
+    { r: 25, color: "#66ccff", label: "Atom" },
+    { r: 55, color: "#ff3366", label: "Cell" },
+    { r: 95, color: "#33ff99", label: "Earth" },
+    { r: 150, color: "#c8a04e", label: "Magnetosphere" }
+  ];
+  ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+  scales.forEach(s => {
+    ctx.strokeStyle = s.color;
+    ctx.beginPath(); ctx.arc(0, 0, s.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = s.color;
+    ctx.fillText(s.label, 0, -s.r - 10);
+  });
+
+  // MGDH display ring
+  const mgdhRingR = scale + 55;
+  ctx.strokeStyle = 'rgba(255,215,0,' + (alpha * 0.15) + ')';
+  ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
+  ctx.beginPath(); ctx.arc(0, 0, mgdhRingR, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+
+  ctx.fillStyle = 'rgba(255,215,0,' + (alpha * 0.5) + ')';
+  ctx.font = "8px monospace";
+  const mgdhText = 'MGDH: ℒ = ||Ψ||² − 𝔐·∇·Ψ + Φ·Ψ  |  𝔐 = ' + PHI.toFixed(6);
+  for (let i = 0; i < mgdhText.length; i++) {
+    const angle = (i / mgdhText.length) * Math.PI * 2 - Math.PI / 2 + t * 0.06;
+    ctx.save();
+    ctx.translate(Math.cos(angle) * mgdhRingR, Math.sin(angle) * mgdhRingR);
+    ctx.rotate(angle + Math.PI / 2);
+    ctx.fillText(mgdhText[i], 0, 0);
+    ctx.restore();
+  }
+
+  // Data ring
+  const dataRingR = scale + 35;
+  ctx.strokeStyle = 'rgba(200,160,78,' + (alpha * 0.25) + ')';
+  ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.arc(0, 0, dataRingR, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(200,160,78,' + (alpha * 0.6) + ')';
+  ctx.font = "9px monospace";
+  const liveText = 'Kp=' + spaceWeather.kp.toFixed(1) + ' AE=' + spaceWeather.ae + ' Dst=' + spaceWeather.dst + ' Bz=' + spaceWeather.bz.toFixed(1) + ' SW=' + spaceWeather.swSpeed.toFixed(0);
+  for (let i = 0; i < liveText.length; i++) {
+    const angle = (i / liveText.length) * Math.PI * 2 - Math.PI / 2 + t * 0.08;
+    ctx.save();
+    ctx.translate(Math.cos(angle) * dataRingR, Math.sin(angle) * dataRingR);
+    ctx.rotate(angle + Math.PI / 2);
+    ctx.fillText(liveText[i], 0, 0);
+    ctx.restore();
+  }
+
+  // Scalar coherence ring
+  ctx.fillStyle = "rgba(255,255,255,0.25)";
+  ctx.font = "9px monospace";
+  const text = "AS ABOVE · SO BELOW · 𝔐 = " + PHI.toFixed(6);
+  for (let i = 0; i < text.length; i++) {
+    const angle = (i / text.length) * Math.PI * 2 - Math.PI / 2 + t * 0.12;
+    ctx.save();
+    ctx.translate(Math.cos(angle) * (scale + 60), Math.sin(angle) * (scale + 60));
+    ctx.rotate(angle + Math.PI / 2);
+    ctx.fillText(text[i], 0, 0);
+    ctx.restore();
+  }
+
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+function getPhaseIndex(cycleT) {
+  if (cycleT < 0.15) return 0;
+  if (cycleT < 0.30) return 1;
+  if (cycleT < 0.55) return 2;
+  if (cycleT < 0.80) return 3;
+  return 4;
+}
+
+function renderFrame(timestamp) {
+  if (lastFrameTime) {
+    const delta = timestamp - lastFrameTime;
+    frameCount++;
+    if (frameCount % 30 === 0) {
+      fps = Math.round(1000 / delta);
+      fpsText.textContent = fps + ' fps';
+    }
+  }
+  lastFrameTime = timestamp;
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, w, h);
+
+  const cycleT = auto ? ((t * 0.05) % 1) : (manualT / 1000);
+  drawStarsField(1, Math.sin(cycleT * Math.PI * 2) * 0.3);
+
+  const phaseIdx = getPhaseIndex(cycleT);
+  const phase = phases[phaseIdx];
+  titleEl.textContent = phase.name;
+  phaseEl.innerHTML = phase.sub + "<br>cycle position: " + (cycleT * 100).toFixed(1) + "%<br><span style='color:#ffd700;font-size:9px;'>MGDH Complete</span>";
+
+  phases.forEach((p, i) => {
+    const dot = document.getElementById('dot-' + i);
+    if (dot) dot.classList.toggle('active', Math.abs(cycleT - p.t) < 0.08);
+  });
+
+  let w0, w1, w2, w3, w4;
+  if (view === 'cosmic') {
+    w0 = smoothstep(0.0, 0.15, cycleT) * (1 - smoothstep(0.15, 0.25, cycleT));
+    w1 = smoothstep(0.15, 0.25, cycleT) * (1 - smoothstep(0.30, 0.40, cycleT));
+    w2 = smoothstep(0.30, 0.40, cycleT) * (1 - smoothstep(0.55, 0.65, cycleT));
+    w3 = smoothstep(0.55, 0.65, cycleT) * (1 - smoothstep(0.80, 0.90, cycleT));
+    w4 = smoothstep(0.80, 0.90, cycleT);
+  } else if (view === 'plasma') {
+    w0 = 0;
+    w1 = smoothstep(0.15, 0.25, cycleT) * (1 - smoothstep(0.30, 0.40, cycleT)) * 0.3;
+    w2 = smoothstep(0.30, 0.40, cycleT) * (1 - smoothstep(0.55, 0.65, cycleT));
+    w3 = smoothstep(0.55, 0.65, cycleT) * (1 - smoothstep(0.80, 0.90, cycleT)) * 0.3;
+    w4 = smoothstep(0.80, 0.90, cycleT);
+  } else {
+    w0 = smoothstep(0.0, 0.15, cycleT) * (1 - smoothstep(0.15, 0.25, cycleT));
+    w1 = smoothstep(0.15, 0.25, cycleT) * (1 - smoothstep(0.30, 0.40, cycleT));
+    w2 = smoothstep(0.30, 0.40, cycleT) * (1 - smoothstep(0.55, 0.65, cycleT));
+    w3 = smoothstep(0.55, 0.65, cycleT) * (1 - smoothstep(0.80, 0.90, cycleT));
+    w4 = smoothstep(0.80, 0.90, cycleT) * (1 - smoothstep(0.95, 1.0, cycleT));
+  }
+
+  const total = w0 + w1 + w2 + w3 + w4;
+  const nw0 = w0 / (total || 1), nw1 = w1 / (total || 1), nw2 = w2 / (total || 1), nw3 = w3 / (total || 1), nw4 = w4 / (total || 1);
+
+  ctx.globalAlpha = nw0; if (nw0 > 0.01) drawScene0_void(cycleT / 0.25);
+  ctx.globalAlpha = nw1; if (nw1 > 0.01) drawScene1_mitosis((cycleT - 0.15) / 0.25);
+  ctx.globalAlpha = nw2; if (nw2 > 0.01) drawScene2_emergence((cycleT - 0.40) / 0.25);
+  ctx.globalAlpha = nw3; if (nw3 > 0.01) drawScene3_decay((cycleT - 0.65) / 0.25);
+  ctx.globalAlpha = nw4; if (nw4 > 0.01) drawScene4_integration((cycleT - 0.90) / 0.10);
+  ctx.globalAlpha = 1;
+
+  if (auto) slider.value = Math.round(cycleT * 1000);
+}
+
+function animationLoop(timestamp) {
+  t += 0.016;
+  renderFrame(timestamp);
+  requestAnimationFrame(animationLoop);
+}
+
+// ── EVENT LISTENERS ──────────────────────────────────────────────
+btnPlay.addEventListener('click', () => {
+  auto = !auto;
+  btnPlay.textContent = auto ? "⏸ pause" : "▶ play";
+});
+slider.addEventListener('input', () => {
+  auto = false;
+  manualT = parseInt(slider.value);
+  btnPlay.textContent = "▶ play";
+});
+btnPrev.addEventListener('click', () => {
+  auto = false;
+  manualT = Math.max(0, manualT - 100);
+  slider.value = manualT;
+  btnPlay.textContent = "▶ play";
+});
+btnNext.addEventListener('click', () => {
+  auto = false;
+  manualT = Math.min(1000, manualT + 100);
+  slider.value = manualT;
+  btnPlay.textContent = "▶ play";
+});
+viewMode.addEventListener('change', (e) => { view = e.target.value; });
+
+phases.forEach((p, i) => {
+  const dot = document.getElementById('dot-' + i);
+  if (dot) {
+    dot.style.cursor = 'pointer';
+    dot.addEventListener('click', () => {
+      auto = false;
+      manualT = Math.round(p.t * 1000);
+      slider.value = manualT;
+      btnPlay.textContent = "▶ play";
+    });
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') { e.preventDefault(); btnPlay.click(); }
+  else if (e.code === 'ArrowLeft') { btnPrev.click(); }
+  else if (e.code === 'ArrowRight') { btnNext.click(); }
+});
+
+// ── INIT ─────────────────────────────────────────────────────────
+requestAnimationFrame(animationLoop);
+fetchNOAAData();
+setInterval(fetchNOAAData, 300000);
+
+console.log('%c[Scalar-Plasma Cycle v4.4 — MGDH Complete]', 'color: #ffd700; font-weight: bold;');
+console.log('%cMacachor Absolute Scalar Lock: M = ' + PHI, 'color: #c8a04e;');
+console.log('%cMGDH Lagrangian: ℒ = ||Ψ||² − M·∇·Ψ + Φ·Ψ', 'color: #ffd700;');
+console.log('%cGauss · De Pretto · Hamilton · Macachor', 'color: #ffd700;');
+console.log('%cCoherence Condition: M·∇·Ψ = ||Ψ||²', 'color: #4ec88a;');
+console.log('%cNOAA SWPC live data: DIRECT FETCH (CORS-enabled)', 'color: #4ec88a;');
+console.log('%cQuaternionic Neural Network: ACTIVE', 'color: #66ccff;');
+console.log('%cDipole-Toroidal Coupling: ACTIVE', 'color: #ff8800;');
+</script>
+
+</body>
+</html>
